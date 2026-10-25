@@ -1,51 +1,70 @@
 
 @php
+    $isAdmin = false;
+    if (auth()->user() && auth()->user()->is_admin) {
+        $isAdmin = true;
+    }
+
+    $platformHeading = 'Tienda';
+    $platformItems = [
+        [
+            'icon' => 'shopping-bag',
+            'name' => 'tienda',
+            'route' => route('home'),
+            'current' => request()->routeIs('home'),
+            'url' => route('home'),
+        ],
+    ];
+    $brandRoute = route('home');
+
+    if ($isAdmin) {
+        $platformHeading = 'Platform';
+        $platformItems = [
+            [
+                'icon' => 'home',
+                'name' => 'dashboard',
+                'route' => route('dashboard'),
+                'current' => request()->routeIs('dashboard'),
+                'url' => route('dashboard'),
+            ],
+            [
+                'icon' => 'folder-git-2',
+                'name' => 'products',
+                'route' => route('products.index'),
+                'current' => request()->routeIs('products.*'),
+                'url' => route('products.index'),
+            ],
+            [
+                'icon' => 'layout-grid',
+                'name' => 'categories',
+                'route' => route('categories.index'),
+                'current' => request()->routeIs('categories.*'),
+                'url' => route('categories.index'),
+            ],
+            [
+                'icon' => 'archive-box',
+                'name' => 'batches',
+                'route' => route('batches.index'),
+                'current' => request()->routeIs('batches.*'),
+                'url' => route('batches.index'),
+            ],
+            [
+                'icon' => 'qr-code',
+                'name' => 'inventory',
+                'route' => route('inventory.index'),
+                'current' => request()->routeIs('inventory.*'),
+                'url' => route('inventory.index'),
+            ],
+        ];
+        $brandRoute = route('dashboard');
+    }
+
     $groups = [
-
         'platform' => [
-
-            'heading' => 'Platform',
-            'items' => [
-                [
-                    'icon' => 'home',
-                    'name' => 'dashboard',
-                    'route' => route('dashboard'),
-                    'current' => request()->routeIs('dashboard'),
-                    'url' => route('dashboard'),
-                ],
-                [
-                    'icon' => 'folder-git-2',
-                    'name' => 'products',
-                    'route' => route('products.index'),
-                    'current' => request()->routeIs('products.*'),
-                    'url' => route('products.index'),
-                ],
-                [
-                    'icon' => 'layout-grid',
-                    'name' => 'categories',
-                    'route' => route('categories.index'),
-                    'current' => request()->routeIs('categories.*'),
-                    'url' => route('categories.index'),
-                ],
-                [
-                    'icon' => 'archive-box',
-                    'name' => 'batches',
-                    'route' => route('batches.index'),
-                    'current' => request()->routeIs('batches.*'),
-                    'url' => route('batches.index'),
-                ],
-                [
-                    'icon' => 'qr-code',
-                    'name' => 'inventory',
-                    'route' => route('inventory.index'),
-                    'current' => request()->routeIs('inventory.*'),
-                    'url' => route('inventory.index'),
-                ],
-            ]      
-
-        ]
-
-    ]
+            'heading' => $platformHeading,
+            'items' => $platformItems,
+        ],
+    ];
 @endphp
 
 <!DOCTYPE html>
@@ -57,7 +76,7 @@
         <flux:sidebar sticky stashable class="border-r border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
-            <a href="{{ route('dashboard') }}" class="sidebar-layout__brand" wire:navigate>
+            <a href="{{ $brandRoute }}" class="sidebar-layout__brand" wire:navigate>
                 <x-app-logo class="sidebar-layout__logo" href="#"></x-app-logo>
             </a>
 

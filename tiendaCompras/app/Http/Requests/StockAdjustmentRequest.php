@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\MovementType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,7 +13,7 @@ class StockAdjustmentRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return true;
     }
 
     /**
@@ -24,7 +25,7 @@ class StockAdjustmentRequest extends FormRequest
     {
         return [
             'barcode' => ['required', 'string', 'exists:batches,barcode'],
-            'type' => ['required', Rule::in(['in', 'out'])],
+            'type' => ['required', Rule::enum(MovementType::class)],
             'quantity' => ['required', 'integer', 'min:1'],
         ];
     }

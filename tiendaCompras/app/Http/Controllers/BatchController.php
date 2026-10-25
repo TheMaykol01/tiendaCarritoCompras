@@ -17,7 +17,7 @@ class BatchController extends Controller
      */
     public function index(): View
     {
-        return view('batches.index', [
+        return view('pages.batches.index', [
             'batches' => Batch::with('product')->latest()->paginate(12),
         ]);
     }
@@ -27,7 +27,7 @@ class BatchController extends Controller
      */
     public function create(): View
     {
-        return view('batches.create', [
+        return view('pages.batches.create', [
             'products' => Product::orderBy('name')->get(),
         ]);
     }

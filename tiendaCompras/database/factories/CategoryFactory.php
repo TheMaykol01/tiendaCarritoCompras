@@ -23,6 +23,7 @@ class CategoryFactory extends Factory
         return [
             'name' => $name,
             'slug' => Str::slug($name),
+            'icon' => fake()->randomElement(['laptop', 'headphones', 'watch', 'phone', 'camera']),
             'description' => fake()->sentence(),
             'parent_id' => null,
             'is_active' => true,

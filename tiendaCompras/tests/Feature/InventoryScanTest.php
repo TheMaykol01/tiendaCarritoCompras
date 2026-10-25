@@ -1,11 +1,12 @@
 <?php
 
+use App\Enums\MovementType;
 use App\Models\Batch;
 use App\Models\InventoryLog;
 use App\Models\User;
 
 it('adds stock and records an entry movement', function (): void {
-    $user = User::factory()->create();
+    $user = User::factory()->administrator()->create();
     $batch = Batch::factory()->create(['quantity' => 10]);
 
     $this->actingAs($user)
@@ -20,13 +21,14 @@ it('adds stock and records an entry movement', function (): void {
     expect($batch->fresh()->quantity)->toBe(15);
 
     $log = InventoryLog::firstOrFail();
-    expect($log->type)->toBe('in')
+    expect($log->type)->toBe(MovementType::In)
         ->and($log->quantity)->toBe(5)
-        ->and($log->batch_id)->toBe($batch->id);
+        ->and($log->batch_id)->toBe($batch->id)
+        ->and($log->user_id)->toBe($user->id);
 });
 
 it('removes stock and records an exit movement', function (): void {
-    $user = User::factory()->create();
+    $user = User::factory()->administrator()->create();
     $batch = Batch::factory()->create(['quantity' => 8]);
 
     $this->actingAs($user)
@@ -42,7 +44,7 @@ it('removes stock and records an exit movement', function (): void {
 });
 
 it('refuses to remove more stock than available', function (): void {
-    $user = User::factory()->create();
+    $user = User::factory()->administrator()->create();
     $batch = Batch::factory()->create(['quantity' => 2]);
 
     $this->actingAs($user)
@@ -58,7 +60,7 @@ it('refuses to remove more stock than available', function (): void {
 });
 
 it('rejects an unknown barcode', function (): void {
-    $user = User::factory()->create();
+    $user = User::factory()->administrator()->create();
 
     $this->actingAs($user)
         ->postJson(route('inventory.adjust'), [

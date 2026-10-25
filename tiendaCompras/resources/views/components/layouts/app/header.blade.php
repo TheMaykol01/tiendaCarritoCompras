@@ -7,14 +7,27 @@
         <flux:header container class="border-b border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
-            <a href="{{ route('dashboard') }}" class="sidebar-layout__brand" wire:navigate>
+            @php
+                $rutaMarca = route('home');
+                if (auth()->user()?->is_admin) {
+                    $rutaMarca = route('dashboard');
+                }
+            @endphp
+
+            <a href="{{ $rutaMarca }}" class="sidebar-layout__brand" wire:navigate>
                 <x-app-logo class="sidebar-layout__logo" href="#"></x-app-logo>
             </a>
 
             <flux:navbar class="-mb-px max-lg:hidden">
-                <flux:navbar.item icon="layout-grid" href="{{ route('dashboard') }}" :current="request()->routeIs('dashboard')" wire:navigate>
-                    Dashboard
-                </flux:navbar.item>
+                @if (auth()->user()?->is_admin)
+                    <flux:navbar.item icon="layout-grid" href="{{ route('dashboard') }}" :current="request()->routeIs('dashboard')" wire:navigate>
+                        Dashboard
+                    </flux:navbar.item>
+                @else
+                    <flux:navbar.item icon="shopping-bag" href="{{ route('home') }}" wire:navigate>
+                        Tienda
+                    </flux:navbar.item>
+                @endif
             </flux:navbar>
 
             <flux:spacer />
@@ -90,15 +103,21 @@
         <flux:sidebar stashable sticky class="lg:hidden border-r border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
-            <a href="{{ route('dashboard') }}" class="sidebar-layout__brand" wire:navigate>
+            <a href="{{ $rutaMarca }}" class="sidebar-layout__brand" wire:navigate>
                 <x-app-logo class="sidebar-layout__logo" href="#"></x-app-logo>
             </a>
 
             <flux:navlist variant="outline">
                 <flux:navlist.group heading="Platform">
-                    <flux:navlist.item icon="layout-grid" href="{{ route('dashboard') }}" :current="request()->routeIs('dashboard')" wire:navigate>
-                        Dashboard
-                    </flux:navlist.item>
+                    @if (auth()->user()?->is_admin)
+                        <flux:navlist.item icon="layout-grid" href="{{ route('dashboard') }}" :current="request()->routeIs('dashboard')" wire:navigate>
+                            Dashboard
+                        </flux:navlist.item>
+                    @else
+                        <flux:navlist.item icon="shopping-bag" href="{{ route('home') }}" wire:navigate>
+                            Tienda
+                        </flux:navlist.item>
+                    @endif
                 </flux:navlist.group>
             </flux:navlist>
 

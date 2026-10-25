@@ -5,7 +5,7 @@ use App\Models\Product;
 use App\Models\User;
 
 it('lists the inventory lots for authenticated users', function (): void {
-    $user = User::factory()->create();
+    $user = User::factory()->administrator()->create();
     $batch = Batch::factory()->create();
 
     $this->actingAs($user)
@@ -20,7 +20,7 @@ it('redirects guests to the login page', function (): void {
 });
 
 it('registers a batch with a generated number and barcode', function (): void {
-    $user = User::factory()->create();
+    $user = User::factory()->administrator()->create();
     $product = Product::factory()->create();
 
     $this->actingAs($user)
@@ -40,7 +40,7 @@ it('registers a batch with a generated number and barcode', function (): void {
 });
 
 it('rejects an expiry date in the past', function (): void {
-    $user = User::factory()->create();
+    $user = User::factory()->administrator()->create();
     $product = Product::factory()->create();
 
     $this->actingAs($user)
@@ -56,7 +56,7 @@ it('rejects an expiry date in the past', function (): void {
 });
 
 it('renders the barcode image for a batch', function (): void {
-    $user = User::factory()->create();
+    $user = User::factory()->administrator()->create();
     $batch = Batch::factory()->create();
 
     $this->actingAs($user)
@@ -66,7 +66,7 @@ it('renders the barcode image for a batch', function (): void {
 });
 
 it('deletes a batch', function (): void {
-    $user = User::factory()->create();
+    $user = User::factory()->administrator()->create();
     $batch = Batch::factory()->create();
 
     $this->actingAs($user)

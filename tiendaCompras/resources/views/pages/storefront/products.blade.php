@@ -19,7 +19,7 @@
                 <button type="button" data-category="" class="chip chip--active">Todo</button>
 
                 @foreach ($categories as $category)
-                    <button type="button" data-category="{{ $category }}" class="chip">{{ $category }}</button>
+                    <button type="button" data-category="{{ $category->name }}" class="chip">{{ $category->name }}</button>
                 @endforeach
             </div>
 
@@ -31,11 +31,11 @@
                         data-product-id="{{ $product->id }}"
                         data-product-name="{{ $product->name }}"
                         data-product-price="{{ $product->price }}"
-                        data-product-category="{{ $product->category }}"
+                        data-product-category="{{ $product->category->name }}"
                     >
                         <div class="product-card__media">
-                            <svg class="product-card__icon" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">{!! \App\Catalog\Catalog::ICONS[$product->icon] ?? '' !!}</svg>
-                            <span class="product-card__tag">{{ $product->category }}</span>
+                            <x-product-icon :icon="$product->category->icon" />
+                            <span class="product-card__tag">{{ $product->category->name }}</span>
                         </div>
                         <div class="product-card__body">
                             <h3 class="product-card__name">{{ $product->name }}</h3>
@@ -44,14 +44,20 @@
                                 'product-card__stock',
                                 'product-card__stock--low' => $availableStock > 0 && $availableStock <= 5,
                             ])>
-                                {{ $availableStock === 0
-                                    ? 'Sin unidades disponibles'
-                                    : trans_choice('{1} :count unidad disponible|[2,*] :count unidades disponibles', $availableStock, ['count' => $availableStock]) }}
+                                @if ($availableStock === 0)
+                                    Sin unidades disponibles
+                                @else
+                                    {{ trans_choice('{1} :count unidad disponible|[2,*] :count unidades disponibles', $availableStock, ['count' => $availableStock]) }}
+                                @endif
                             </p>
                             <button type="button" data-add-to-cart="{{ $product->id }}"
                                     @disabled($availableStock === 0)
                                     class="btn btn--dark btn--block btn--small product-card__cta">
-                                {{ $availableStock === 0 ? 'Sin inventario' : 'Agregar al carrito' }}
+                                @if ($availableStock === 0)
+                                    Sin inventario
+                                @else
+                                    Agregar al carrito
+                                @endif
                             </button>
                         </div>
                     </article>

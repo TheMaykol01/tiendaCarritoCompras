@@ -14,10 +14,6 @@ class Batch extends Model
     /** @use HasFactory<BatchFactory> */
     use HasFactory;
 
-    public const TYPE_IN = 'in';
-
-    public const TYPE_OUT = 'out';
-
     /**
      * The attributes that are mass assignable.
      *
@@ -73,27 +69,6 @@ class Batch extends Model
     public function logs(): HasMany
     {
         return $this->hasMany(InventoryLog::class);
-    }
-
-    /**
-     * Apply a stock movement and record it in the inventory log.
-     */
-    public function adjustStock(string $type, int $quantity): void
-    {
-        $this->increment('quantity', $type === self::TYPE_IN ? $quantity : -$quantity);
-
-        $this->logs()->create([
-            'type' => $type,
-            'quantity' => $quantity,
-        ]);
-    }
-
-    /**
-     * Determine whether the batch can give up the given amount of units.
-     */
-    public function hasStockFor(int $quantity): bool
-    {
-        return $this->quantity >= $quantity;
     }
 
     /**

@@ -10,5 +10,9 @@
     style="display: none"
     {{ $attributes->merge(['class' => 'text-sm text-muted']) }}
 >
-    {{ $slot->isEmpty() ? __('Saved.') : $slot }}
+    @if ($slot->isEmpty())
+        {{ __('Saved.') }}
+    @else
+        {{ $slot }}
+    @endif
 </div>

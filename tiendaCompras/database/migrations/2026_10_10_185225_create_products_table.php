@@ -22,16 +22,14 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('sku')->unique();
-            $table->string('category');
+            $table->foreignId('category_id')->constrained('categories')->nullOnDelete();
             $table->decimal('price', 10, 2);
-            $table->unsignedInteger('stock')->default(0);
-            $table->string('icon')->default('phone');
             $table->string('slug')->unique();
             $table->text('description')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
-            $table->index('category');
+            $table->index('category_id');
         });
     }
 

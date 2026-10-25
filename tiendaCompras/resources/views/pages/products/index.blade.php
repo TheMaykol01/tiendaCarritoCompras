@@ -35,11 +35,15 @@
                                 'text-success' => $product->is_active,
                                 'text-muted' => ! $product->is_active,
                             ])>
-                                {{ $product->is_active ? 'Activo' : 'Inactivo' }}
+                                @if ($product->is_active)
+                                    Activo
+                                @else
+                                    Inactivo
+                                @endif
                             </span>
                         </div>
 
-                        <p class="text-sm text-muted">{{ $product->category }} · {{ $product->sku }}</p>
+                        <p class="text-sm text-muted">{{ $product->category->name }} · {{ $product->sku }}</p>
                         <p class="text-strong">${{ number_format($product->price, 2) }}</p>
 
                         <div class="form-actions form-actions--between">

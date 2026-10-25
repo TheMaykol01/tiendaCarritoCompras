@@ -50,8 +50,8 @@
   --paper-10: color-mix(in oklab, var(--paper) 10%, transparent);
 
   /* Tipografía */
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   /* Medidas */
   --container: 72rem;
@@ -1335,4 +1335,76 @@ textarea.field__control {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Datos del comprador dentro del carrito */
+.cart-customer {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.cart-customer input {
+  width: 100%;
+  border: 1px solid #d9d9e3;
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  background: #ffffff;
+  font: inherit;
+  color: #17181c;
+}
+
+.cart-customer input:focus {
+  outline: 2px solid #17181c;
+  outline-offset: 1px;
+}
+
+.cart-drawer__error {
+  color: #b42318;
+  font-size: 0.85rem;
+  margin: 0 0 0.5rem;
+}
+
+/* Resumen del pedido confirmado */
+.order-summary {
+  max-width: 46rem;
+}
+
+.order-summary__items {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.order-summary__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 0.9rem 1rem;
+  background: #ffffff;
+}
+
+.order-summary__name {
+  font-weight: 600;
+  color: #17181c;
+  margin: 0;
+}
+
+.order-summary__meta {
+  color: #56586a;
+  font-size: 0.9rem;
+  margin: 0.15rem 0 0;
+}
+
+.order-summary__total {
+  font-weight: 700;
+  margin: 0;
+}
+
+.order-summary__grand-total {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0.5rem 0 1rem;
 }

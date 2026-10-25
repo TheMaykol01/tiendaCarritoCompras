@@ -45,7 +45,16 @@ class User extends Authenticatable // implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
         ];
+    }
+
+    /**
+     * Determine whether the user can manage the store panel.
+     */
+    public function getIsAdministratorAttribute(): bool
+    {
+        return (bool) $this->is_admin;
     }
 
     /**

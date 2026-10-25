@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\MovementType;
 use App\Models\Batch;
 use App\Models\InventoryLog;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -20,7 +21,7 @@ class InventoryLogFactory extends Factory
     {
         return [
             'batch_id' => Batch::factory(),
-            'type' => fake()->randomElement(['in', 'out']),
+            'type' => fake()->randomElement(MovementType::values()),
             'quantity' => fake()->numberBetween(1, 50),
         ];
     }

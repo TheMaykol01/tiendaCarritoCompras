@@ -6,6 +6,7 @@ use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
@@ -21,9 +22,8 @@ class Product extends Model
     protected $fillable = [
         'name',
         'sku',
-        'category',
+        'category_id',
         'price',
-        'icon',
         'slug',
         'description',
         'is_active',
@@ -61,6 +61,16 @@ class Product extends Model
     public function batches(): HasMany
     {
         return $this->hasMany(Batch::class);
+    }
+
+    /**
+     * The category that groups this product in the store.
+     *
+     * @return BelongsTo<Category, Product>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
     }
 
     /**

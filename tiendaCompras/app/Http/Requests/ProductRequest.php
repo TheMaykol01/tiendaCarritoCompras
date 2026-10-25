@@ -10,9 +10,13 @@ class ProductRequest extends FormRequest
     /**
      * Determine if the user is authorized to make this request.
      */
+    /**
+     * Any signed-in user may use this form; the panel access is guarded
+     * elsewhere by the administrator middleware.
+     */
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return true;
     }
 
     /**
@@ -24,6 +28,11 @@ class ProductRequest extends FormRequest
     {
         $productId = $this->route('product')?->id;
 
+        $reglaCantidadInicial = 'nullable';
+        if ($this->isMethod('POST')) {
+            $reglaCantidadInicial = 'required';
+        }
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'sku' => [
@@ -32,10 +41,16 @@ class ProductRequest extends FormRequest
                 'max:255',
                 Rule::unique('products', 'sku')->ignore($productId),
             ],
-            'category' => ['required', 'string', 'max:255'],
+            'category_id' => [
+                'required',
+                'integer',
+                Rule::exists('categories', 'id')->where(
+                    fn ($query) => $query->where('is_active', true),
+                ),
+            ],
             'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'initial_quantity' => [
-                $this->isMethod('POST') ? 'required' : 'nullable',
+                $reglaCantidadInicial,
                 'integer',
                 'min:0',
                 'max:1000000',
@@ -54,6 +69,8 @@ class ProductRequest extends FormRequest
     {
         return [
             'sku.unique' => 'Ese SKU ya está registrado en otro producto.',
+            'category_id.required' => 'Elige la categoría del producto.',
+            'category_id.exists' => 'La categoría ya no está activa en el catálogo.',
             'price.min' => 'El precio no puede ser negativo.',
             'initial_quantity.required' => 'Indica cuántas unidades tiene el producto.',
             'initial_quantity.integer' => 'Las unidades deben ser un número entero.',

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Catalog\Catalog;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -15,7 +14,7 @@ class StorefrontController extends Controller
      */
     public function home(): View
     {
-        return view('storefront.home');
+        return view('pages.storefront.home');
     }
 
     /**
@@ -25,13 +24,18 @@ class StorefrontController extends Controller
     {
         $products = Product::query()
             ->active()
+            ->with('category')
             ->withSum('batches as available_stock', 'quantity')
             ->orderBy('name')
             ->get();
 
-        return view('storefront.products', [
+        return view('pages.storefront.products', [
             'products' => $products,
-            'categories' => $products->pluck('category')->unique()->sort()->values(),
+            'categories' => $products
+                ->pluck('category')
+                ->unique('id')
+                ->sortBy('name')
+                ->values(),
         ]);
     }
 
@@ -40,7 +44,7 @@ class StorefrontController extends Controller
      */
     public function stores(): View
     {
-        return view('storefront.stores', [
+        return view('pages.storefront.stores', [
             'stores' => Catalog::stores(),
         ]);
     }
@@ -50,7 +54,7 @@ class StorefrontController extends Controller
      */
     public function about(): View
     {
-        return view('storefront.about');
+        return view('pages.storefront.about');
     }
 
     /**
@@ -58,7 +62,7 @@ class StorefrontController extends Controller
      */
     public function contact(): View
     {
-        return view('storefront.contact');
+        return view('pages.storefront.contact');
     }
 
     /**

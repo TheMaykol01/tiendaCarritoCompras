@@ -11,6 +11,7 @@
                 :action="route('products.update', $product)"
                 method="PUT"
                 :product="$product"
+                :categories="$categories"
                 submit-label="Guardar cambios"
             />
         </div>

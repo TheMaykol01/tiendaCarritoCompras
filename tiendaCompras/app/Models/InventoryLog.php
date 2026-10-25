@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use App\Enums\MovementType;
 use Database\Factories\InventoryLogFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property MovementType $type
+ * @property int $quantity
+ * @property int|null $user_id
+ */
 class InventoryLog extends Model
 {
     /** @use HasFactory<InventoryLogFactory> */
@@ -21,6 +27,7 @@ class InventoryLog extends Model
         'batch_id',
         'type',
         'quantity',
+        'user_id',
     ];
 
     /**
@@ -31,6 +38,7 @@ class InventoryLog extends Model
     protected function casts(): array
     {
         return [
+            'type' => MovementType::class,
             'quantity' => 'integer',
         ];
     }
@@ -43,5 +51,15 @@ class InventoryLog extends Model
     public function batch(): BelongsTo
     {
         return $this->belongsTo(Batch::class);
+    }
+
+    /**
+     * The user that registered the movement.
+     *
+     * @return BelongsTo<User, InventoryLog>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

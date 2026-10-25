@@ -4,7 +4,7 @@ use App\Models\Category;
 use App\Models\User;
 
 it('lists root categories with their children for authenticated users', function (): void {
-    $user = User::factory()->create();
+    $user = User::factory()->administrator()->create();
 
     $parent = Category::factory()->create(['name' => 'Electrónica', 'slug' => 'electronica']);
     $child = Category::factory()->create(['name' => 'Teléfonos', 'slug' => 'telefonos', 'parent_id' => $parent->id]);

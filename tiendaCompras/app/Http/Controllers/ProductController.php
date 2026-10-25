@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Catalog\Catalog;
+use App\Actions\RegisterStockMovement;
+use App\Enums\MovementType;
 use App\Http\Requests\ProductRequest;
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
@@ -16,8 +19,9 @@ class ProductController extends Controller
      */
     public function index(): View
     {
-        return view('livewire.products.index', [
+        return view('pages.products.index', [
             'products' => Product::query()
+                ->with('category')
                 ->withSum('batches as available_stock', 'quantity')
                 ->latest()
                 ->paginate(12),
@@ -29,19 +33,25 @@ class ProductController extends Controller
      */
     public function create(): View
     {
-        return view('livewire.products.create');
+        return view('pages.products.create', [
+            'categories' => Category::query()->orderBy('name')->get(),
+        ]);
     }
 
     /**
-     * Store a newly created product.
+     * Store a newly created product and its initial stock.
      */
-    public function store(ProductRequest $request): RedirectResponse
+    public function store(RegisterStockMovement $movement, ProductRequest $request): RedirectResponse
     {
-        $product = Product::create($this->withGeneratedFields($request));
+        $product = DB::transaction(function () use ($movement, $request): Product {
+            $product = Product::create($this->withGeneratedFields($request));
 
-        if ($request->integer('initial_quantity') > 0) {
-            $product->batches()->create(['quantity' => $request->integer('initial_quantity')]);
-        }
+            if (($quantity = $request->integer('initial_quantity')) > 0) {
+                $movement($product->stockBatch(), MovementType::In, $quantity, $request->user());
+            }
+
+            return $product;
+        });
 
         return redirect()
             ->route('products.index')
@@ -53,8 +63,9 @@ class ProductController extends Controller
      */
     public function edit(Product $product): View
     {
-        return view('livewire.products.edit', [
+        return view('pages.products.edit', [
             'product' => $product->loadSum('batches as available_stock', 'quantity'),
+            'categories' => Category::query()->orderBy('name')->get(),
         ]);
     }
 
@@ -83,7 +94,7 @@ class ProductController extends Controller
     }
 
     /**
-     * Merge the validated data with the generated slug and icon.
+     * Merge the validated data with the generated slug.
      *
      * @return array<string, mixed>
      */
@@ -94,7 +105,6 @@ class ProductController extends Controller
 
         return array_merge($attributes, [
             'slug' => $this->uniqueSlug($request->string('name')),
-            'icon' => $this->pickIcon($request->string('category')),
         ]);
     }
 
@@ -113,24 +123,5 @@ class ProductController extends Controller
         }
 
         return $slug;
-    }
-
-    /**
-     * Pick the SVG icon that matches the given category.
-     */
-    private function pickIcon(string $category): string
-    {
-        $icons = Catalog::ICONS;
-
-        $byCategory = match (mb_strtolower($category)) {
-            'computación', 'computacion' => 'laptop',
-            'audio' => 'headphones',
-            'wearables' => 'watch',
-            'móviles', 'moviles' => 'phone',
-            'fotografía', 'fotografia' => 'camera',
-            default => 'phone',
-        };
-
-        return array_key_exists($byCategory, $icons) ? $byCategory : 'phone';
     }
 }

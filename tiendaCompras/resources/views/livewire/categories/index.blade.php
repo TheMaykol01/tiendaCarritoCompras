@@ -43,7 +43,11 @@ new class extends Component {
                     <div class="form-actions form-actions--between">
                         <h2 class="text-strong">{{ $category->name }}</h2>
                         <span class="text-xs text-muted">
-                            {{ $category->is_active ? 'Activa' : 'Inactiva' }}
+                            @if ($category->is_active)
+                                Activa
+                            @else
+                                Inactiva
+                            @endif
                         </span>
                     </div>
 
@@ -56,7 +60,13 @@ new class extends Component {
                             @foreach ($category->children as $child)
                                 <li class="form-actions form-actions--between text-sm">
                                     <span>{{ $child->name }}</span>
-                                    <span class="text-xs text-muted">{{ $child->is_active ? 'Visible' : 'Oculta' }}</span>
+                                    <span class="text-xs text-muted">
+                                        @if ($child->is_active)
+                                            Visible
+                                        @else
+                                            Oculta
+                                        @endif
+                                    </span>
                                 </li>
                             @endforeach
                         </ul>

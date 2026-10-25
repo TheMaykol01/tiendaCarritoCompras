@@ -59,7 +59,11 @@
                 @foreach ($logs as $log)
                     <div class="form-actions form-actions--between">
                         <span class="text-sm text-body">
-                            {{ $log->type === \App\Models\Batch::TYPE_IN ? 'Entrada' : 'Salida' }}
+                            @if ($log->type === \App\Enums\MovementType::In)
+                                Entrada
+                            @else
+                                Salida
+                            @endif
                             · {{ $log->quantity }} unidad(es)
                             · {{ $log->batch->product->name }}
                         </span>
@@ -74,63 +78,6 @@
 
     @push('scripts')
         <script src="https://unpkg.com/html5-qrcode" defer></script>
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                const form = document.getElementById('stock-form');
-                const barcodeInput = document.getElementById('barcode');
-                const result = document.getElementById('scan-result');
-                const startButton = document.getElementById('start-camera');
-                let scanner = null;
-
-                startButton?.addEventListener('click', async () => {
-                    if (typeof Html5Qrcode === 'undefined') {
-                        result.textContent = 'El lector aún no está disponible.';
-                        return;
-                    }
-
-                    scanner = scanner || new Html5Qrcode('reader');
-
-                    try {
-                        await scanner.start(
-                            { facingMode: 'environment' },
-                            { fps: 10, qrbox: 250 },
-                            (decodedText) => {
-                                barcodeInput.value = decodedText;
-                                result.textContent = 'Código detectado: ' + decodedText;
-                            },
-                        );
-                        startButton.disabled = true;
-                    } catch (error) {
-                        result.textContent = 'No se pudo acceder a la cámara.';
-                    }
-                });
-
-                form?.addEventListener('submit', async (event) => {
-                    event.preventDefault();
-                    result.textContent = 'Enviando…';
-
-                    try {
-                        const response = await fetch(form.action, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': form.querySelector('input[name="_token"]').value,
-                            },
-                            body: JSON.stringify({
-                                barcode: barcodeInput.value,
-                                type: form.querySelector('select[name="type"]').value,
-                                quantity: form.querySelector('input[name="quantity"]').value,
-                            }),
-                        });
-
-                        const data = await response.json();
-                        result.textContent = data.message ?? (response.ok ? 'Movimiento aplicado.' : 'Revisa los datos.');
-                    } catch (error) {
-                        result.textContent = 'No se pudo conectar con el servidor.';
-                    }
-                });
-            });
-        </script>
     @endpush
 </x-layouts.app>
+

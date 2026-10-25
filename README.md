@@ -22,9 +22,15 @@ Tienda online con carrito de compras y sistema administrativo para el personal. 
     │   ├── css/               # app.css (entrypoint), admin.css, storefront.css
     │   ├── js/app.js          # Carrito, filtros y búsqueda
     │   └── views/
-    │       ├── components/storefront/  # Layout, header y footer del.store
+    │       ├── components/             # Componentes Blade (layouts, forms, storefront)
+    │       ├── partials/               # Fragmentos incluidos (@include)
     │       ├── livewire/               # Componentes Volt (auth, settings, categorías)
-    │       └── storefront/             # Páginas públicas
+    │       └── pages/                  # Páginas que ve el usuario
+    │           ├── storefront/         # Tienda pública (StorefrontController)
+    │           ├── products/           # Productos (ProductController)
+    │           ├── batches/            # Lotes (BatchController)
+    │           ├── inventory/          # Inventario (InventoryController)
+    │           └── dashboard.blade.php # Panel
     └── routes/web.php
 ```
 

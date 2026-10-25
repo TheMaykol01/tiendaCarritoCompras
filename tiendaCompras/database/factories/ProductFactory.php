@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -23,9 +24,8 @@ class ProductFactory extends Factory
         return [
             'name' => $name,
             'sku' => 'AZUL-'.strtoupper(fake()->unique()->bothify('###??')),
-            'category' => fake()->randomElement(['Computación', 'Audio', 'Wearables', 'Móviles', 'Fotografía']),
+            'category_id' => Category::factory(),
             'price' => fake()->randomFloat(2, 10, 2000),
-            'icon' => 'phone',
             'slug' => Str::slug($name),
             'description' => fake()->sentence(),
             'is_active' => true,

@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Batch;
+use App\Enums\MovementType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -13,7 +13,7 @@ class ProductStockRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return true;
     }
 
     /**
@@ -24,7 +24,7 @@ class ProductStockRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required', Rule::in([Batch::TYPE_IN, Batch::TYPE_OUT])],
+            'type' => ['required', Rule::enum(MovementType::class)],
             'quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
         ];
     }
@@ -37,7 +37,7 @@ class ProductStockRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'type.in' => 'El movimiento debe ser una entrada o una salida.',
+            'type.enum' => 'El movimiento debe ser una entrada o una salida.',
             'quantity.min' => 'La cantidad debe ser al menos 1.',
         ];
     }

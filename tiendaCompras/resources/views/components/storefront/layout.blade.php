@@ -9,14 +9,11 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="csrf-token" content="{{ csrf_token() }}" />
         <title>{{ $title }} — AZUL</title>
         <meta name="description" content="{{ $description }}" />
 
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite(['resources/css/app.css', 'resources/js/main.js'])
     </head>
     <body>
         <x-storefront.header :active="$active ?? null" />
@@ -29,7 +26,18 @@
 
         <div id="cart-overlay" class="cart-overlay"></div>
 
-        <aside id="cart-drawer" role="dialog" aria-modal="true" aria-label="Carrito de compras" class="cart-drawer">
+        <aside
+            id="cart-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Carrito de compras"
+            class="cart-drawer"
+            data-cart-show="{{ route('cart.index') }}"
+            data-cart-store="{{ route('cart.store') }}"
+            data-cart-update="{{ route('cart.items.update', ':productId') }}"
+            data-cart-destroy="{{ route('cart.items.destroy', ':productId') }}"
+            data-checkout="{{ route('checkout.store') }}"
+        >
             <header class="cart-drawer__header">
                 <h2 class="title-display title-section">Tu carrito</h2>
                 <button id="cart-close" type="button" aria-label="Cerrar carrito" class="cart-drawer__close">
@@ -40,6 +48,25 @@
             <div id="cart-items" class="cart-drawer__items"></div>
 
             <footer class="cart-drawer__footer">
+                <div class="cart-customer">
+                    <input
+                        id="checkout-name"
+                        type="text"
+                        value="{{ auth()->user()?->name }}"
+                        placeholder="Nombre y apellido"
+                        autocomplete="name"
+                        aria-label="Nombre y apellido"
+                    />
+                    <input
+                        id="checkout-email"
+                        type="email"
+                        value="{{ auth()->user()?->email }}"
+                        placeholder="Correo electrónico"
+                        autocomplete="email"
+                        aria-label="Correo electrónico"
+                    />
+                </div>
+                <p id="cart-error" class="cart-drawer__error" hidden></p>
                 <div class="cart-total">
                     <span>Total</span>
                     <span id="cart-total" class="cart-total__value">$0.00</span>
