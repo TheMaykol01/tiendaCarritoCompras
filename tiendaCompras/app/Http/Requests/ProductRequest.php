@@ -26,7 +26,7 @@ class ProductRequest extends FormRequest
      */
     public function rules(): array
     {
-        $productId = $this->route('product')?->id;
+        $productoId = $this->route('producto')?->id;
 
         $reglaCantidadInicial = 'nullable';
         if ($this->isMethod('POST')) {
@@ -39,13 +39,13 @@ class ProductRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('products', 'sku')->ignore($productId),
+                Rule::unique('products', 'sku')->ignore($productoId),
             ],
             'category_id' => [
                 'required',
                 'integer',
                 Rule::exists('categories', 'id')->where(
-                    fn ($query) => $query->where('is_active', true),
+                    fn ($consulta) => $consulta->where('is_active', true),
                 ),
             ],
             'price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],

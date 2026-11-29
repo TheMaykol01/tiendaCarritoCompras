@@ -15,13 +15,13 @@
                 </a>
 
                 @php
-                    [$message, $author] = str(Illuminate\Foundation\Inspiring::quotes()->random())->explode('-');
+                    [$mensaje, $autor] = str(Illuminate\Foundation\Inspiring::quotes()->random())->explode('-');
                 @endphp
 
                 <div>
                     <blockquote class="stack stack--tight">
-                        <p>&ldquo;{{ trim($message) }}&rdquo;</p>
-                        <footer class="text-sm">{{ trim($author) }}</footer>
+                        <p>&ldquo;{{ trim($mensaje) }}&rdquo;</p>
+                        <footer class="text-sm">{{ trim($autor) }}</footer>
                     </blockquote>
                 </div>
             </div>

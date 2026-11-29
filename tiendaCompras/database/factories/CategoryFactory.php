@@ -18,11 +18,11 @@ class CategoryFactory extends Factory
      */
     public function definition(): array
     {
-        $name = Str::title(fake()->unique()->words(2, true));
+        $nombre = Str::title(fake()->unique()->words(2, true));
 
         return [
-            'name' => $name,
-            'slug' => Str::slug($name),
+            'name' => $nombre,
+            'slug' => Str::slug($nombre),
             'icon' => fake()->randomElement(['laptop', 'headphones', 'watch', 'phone', 'camera']),
             'description' => fake()->sentence(),
             'parent_id' => null,

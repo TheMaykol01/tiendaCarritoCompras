@@ -8,8 +8,8 @@
 
         <div class="card card__body">
             <x-forms.batch-form
-                :products="$products"
-                :action="route('batches.store')"
+                :productos="$productos"
+                :accion="route('batches.store')"
             />
         </div>
     </div>

@@ -6,90 +6,81 @@ use App\Actions\RegisterStockMovement;
 use App\Enums\MovementType;
 use App\Enums\OrderStatus;
 use App\Exceptions\InsufficientStock;
-use App\Http\Requests\CheckoutRequest;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Order;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CheckoutController extends Controller
 {
     /**
-     * Turn the current cart into a paid order, reserving the batch units.
+     * Turn the authenticated user's cart into a paid order, reserving the batch units.
      */
-    public function store(RegisterStockMovement $movement, CheckoutRequest $request): JsonResponse
+    public function store(RegisterStockMovement $movimiento, Request $peticion): JsonResponse
     {
-        $items = Cart::resolve()->items()->with('product')->get();
+        $usuario = $peticion->user();
+        $carrito = Cart::forUser($usuario);
+        $lineasCarrito = $carrito->items()->with('product')->get();
 
-        if ($items->isEmpty()) {
+        if ($lineasCarrito->isEmpty()) {
             return response()->json(['message' => 'Tu carrito está vacío.'], 422);
         }
 
-        $unavailable = $items->first(
-            fn (CartItem $item): bool => $item->product === null || ! $item->product->is_active,
+        $productoNoDisponible = $lineasCarrito->first(
+            fn (CartItem $lineaCarrito): bool => $lineaCarrito->product === null || ! $lineaCarrito->product->is_active,
         );
 
-        if ($unavailable !== null) {
+        if ($productoNoDisponible !== null) {
             return response()->json([
-                'message' => "{$unavailable->product->name} ya no está disponible en el catálogo.",
+                'message' => "{$productoNoDisponible->product->name} ya no está disponible en el catálogo.",
             ], 422);
         }
 
         try {
-            $order = DB::transaction(function () use ($movement, $items, $request): Order {
-                $order = Order::create([
-                    'user_id' => $request->user()?->id,
+            $pedido = DB::transaction(function () use ($movimiento, $lineasCarrito, $usuario): Order {
+                $pedido = Order::create([
+                    'user_id' => $usuario->id,
                     'status' => OrderStatus::Pending,
-                    'customer_name' => $request->user()?->name ?? (string) $request->string('customer_name'),
-                    'customer_email' => $request->user()?->email ?? (string) $request->string('customer_email'),
+                    'customer_name' => $usuario->name,
+                    'customer_email' => $usuario->email,
                     'total' => 0,
                 ]);
 
                 $total = 0.0;
 
-                foreach ($items as $item) {
-                    $movement($item->product->stockBatch(), MovementType::Out, $item->quantity, $request->user());
+                foreach ($lineasCarrito as $lineaCarrito) {
+                    $movimiento($lineaCarrito->product->stockBatch(), MovementType::Out, $lineaCarrito->quantity, $usuario);
 
-                    $order->items()->create([
-                        'product_id' => $item->product_id,
-                        'product_name' => $item->product->name,
-                        'unit_price' => $item->product->price,
-                        'quantity' => $item->quantity,
+                    $pedido->items()->create([
+                        'product_id' => $lineaCarrito->product_id,
+                        'product_name' => $lineaCarrito->product->name,
+                        'unit_price' => $lineaCarrito->product->price,
+                        'quantity' => $lineaCarrito->quantity,
                     ]);
 
-                    $total += (float) $item->product->price * $item->quantity;
+                    $total += (float) $lineaCarrito->product->price * $lineaCarrito->quantity;
                 }
 
-                $order->update(['status' => OrderStatus::Paid, 'total' => $total]);
+                $pedido->update(['status' => OrderStatus::Paid, 'total' => $total]);
 
-                return $order;
+                return $pedido;
             });
-        } catch (InsufficientStock $exception) {
-            $batch = $exception->batch;
-            $name = $batch->product?->name ?? $batch->batch_number;
+        } catch (InsufficientStock $excepcion) {
+            $lote = $excepcion->lote;
+            $nombre = $lote->product?->name ?? $lote->batch_number;
 
             return response()->json([
-                'message' => "Solo hay {$batch->quantity} unidades disponibles de {$name}.",
+                'message' => "Solo hay {$lote->quantity} unidades disponibles de {$nombre}.",
             ], 422);
         }
 
-        Cart::resolve()->items()->delete();
+        $carrito->items()->delete();
 
         return response()->json([
-            'message' => "¡Pedido #{$order->id} completado!",
-            'redirect' => route('orders.show', $order),
-        ]);
-    }
-
-    /**
-     * Show the confirmation page of the given order.
-     */
-    public function show(Order $order): View
-    {
-        return view('pages.orders.show', [
-            'order' => $order->load('items.product'),
+            'message' => "¡Pedido #{$pedido->id} completado!",
+            'redirect' => route('orders.show', $pedido),
         ]);
     }
 }

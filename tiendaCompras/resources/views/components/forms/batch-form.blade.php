@@ -1,6 +1,6 @@
-@props(['products', 'action'])
+@props(['productos', 'accion'])
 
-<form method="POST" action="{{ $action }}" class="stack">
+<form method="POST" action="{{ $accion }}" class="stack">
     @csrf
 
     <div class="stack--tight">
@@ -11,9 +11,9 @@
             <span class="field__label">Producto</span>
             <select name="product_id" required class="field__control">
                 <option value="" disabled @selected(old('product_id') === null)>Selecciona un producto</option>
-                @foreach ($products as $product)
-                    <option value="{{ $product->id }}" @selected((int) old('product_id') === $product->id)>
-                        {{ $product->name }} — {{ $product->sku }}
+                @foreach ($productos as $producto)
+                    <option value="{{ $producto->id }}" @selected((int) old('product_id') === $producto->id)>
+                        {{ $producto->name }} — {{ $producto->sku }}
                     </option>
                 @endforeach
             </select>

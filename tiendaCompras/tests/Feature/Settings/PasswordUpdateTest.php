@@ -5,35 +5,35 @@ use Illuminate\Support\Facades\Hash;
 use Livewire\Volt\Volt;
 
 test('password can be updated', function () {
-    $user = User::factory()->create([
+    $usuario = User::factory()->create([
         'password' => Hash::make('password'),
     ]);
 
-    $this->actingAs($user);
+    $this->actingAs($usuario);
 
-    $response = Volt::test('settings.password')
+    $respuesta = Volt::test('settings.password')
         ->set('current_password', 'password')
         ->set('password', 'new-password')
         ->set('password_confirmation', 'new-password')
         ->call('updatePassword');
 
-    $response->assertHasNoErrors();
+    $respuesta->assertHasNoErrors();
 
-    expect(Hash::check('new-password', $user->refresh()->password))->toBeTrue();
+    expect(Hash::check('new-password', $usuario->refresh()->password))->toBeTrue();
 });
 
 test('correct password must be provided to update password', function () {
-    $user = User::factory()->create([
+    $usuario = User::factory()->create([
         'password' => Hash::make('password'),
     ]);
 
-    $this->actingAs($user);
+    $this->actingAs($usuario);
 
-    $response = Volt::test('settings.password')
+    $respuesta = Volt::test('settings.password')
         ->set('current_password', 'wrong-password')
         ->set('password', 'new-password')
         ->set('password_confirmation', 'new-password')
         ->call('updatePassword');
 
-    $response->assertHasErrors(['current_password']);
+    $respuesta->assertHasErrors(['current_password']);
 });

@@ -50,25 +50,25 @@
             <flux:separator variant="subtle" />
         </div>
 
-        @if ($logs->isEmpty())
+        @if ($movimientos->isEmpty())
             <div class="card text-center text-sm text-muted">
                 Todavía no se han registrado movimientos.
             </div>
         @else
             <div class="card card__body stack--tight">
-                @foreach ($logs as $log)
+                @foreach ($movimientos as $movimiento)
                     <div class="form-actions form-actions--between">
                         <span class="text-sm text-body">
-                            @if ($log->type === \App\Enums\MovementType::In)
+                            @if ($movimiento->type === \App\Enums\MovementType::In)
                                 Entrada
                             @else
                                 Salida
                             @endif
-                            · {{ $log->quantity }} unidad(es)
-                            · {{ $log->batch->product->name }}
+                            · {{ $movimiento->quantity }} unidad(es)
+                            · {{ $movimiento->batch->product->name }}
                         </span>
                         <span class="text-xs text-muted">
-                            {{ $log->batch->batch_number }} · {{ $log->created_at->format('d/m/Y H:i') }}
+                            {{ $movimiento->batch->batch_number }} · {{ $movimiento->created_at->format('d/m/Y H:i') }}
                         </span>
                     </div>
                 @endforeach

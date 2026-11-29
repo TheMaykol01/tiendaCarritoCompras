@@ -4,12 +4,12 @@ use App\Models\Category;
 use App\Models\User;
 
 it('lists root categories with their children for authenticated users', function (): void {
-    $user = User::factory()->administrator()->create();
+    $usuario = User::factory()->administrator()->create();
 
-    $parent = Category::factory()->create(['name' => 'Electrónica', 'slug' => 'electronica']);
-    $child = Category::factory()->create(['name' => 'Teléfonos', 'slug' => 'telefonos', 'parent_id' => $parent->id]);
+    $categoriaPadre = Category::factory()->create(['name' => 'Electrónica', 'slug' => 'electronica']);
+    $categoriaHija = Category::factory()->create(['name' => 'Teléfonos', 'slug' => 'telefonos', 'parent_id' => $categoriaPadre->id]);
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->get(route('categories.index'))
         ->assertOk()
         ->assertSee('Electrónica')

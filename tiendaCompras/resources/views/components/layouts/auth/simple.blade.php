@@ -10,7 +10,7 @@
                     <span class="auth-brand__mark">
                         <x-app-logo-icon class="auth-brand__logo" />
                     </span>
-                    <span class="sr-only">{{ config('app.name', 'Laravel') }}</span>
+                    <span class="sr-only">{{ config('app.name', 'CodeTechMarket') }}</span>
                 </a>
                 <div class="stack">
                     {{ $slot }}

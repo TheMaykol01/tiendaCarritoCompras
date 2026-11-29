@@ -19,14 +19,14 @@ class ProductFactory extends Factory
      */
     public function definition(): array
     {
-        $name = Str::title(fake()->unique()->words(3, true));
+        $nombre = Str::title(fake()->unique()->words(3, true));
 
         return [
-            'name' => $name,
-            'sku' => 'AZUL-'.strtoupper(fake()->unique()->bothify('###??')),
+            'name' => $nombre,
+            'sku' => 'CTM-'.strtoupper(fake()->unique()->bothify('###??')),
             'category_id' => Category::factory(),
             'price' => fake()->randomFloat(2, 10, 2000),
-            'slug' => Str::slug($name),
+            'slug' => Str::slug($nombre),
             'description' => fake()->sentence(),
             'is_active' => true,
         ];

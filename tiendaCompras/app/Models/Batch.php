@@ -45,9 +45,9 @@ class Batch extends Model
      */
     protected static function booted(): void
     {
-        static::creating(function (Batch $batch): void {
-            $batch->batch_number ??= static::uniqueValue('LOTE-', 'batch_number');
-            $batch->barcode ??= static::uniqueValue('AZ', 'barcode');
+        static::creating(function (Batch $lote): void {
+            $lote->batch_number ??= static::uniqueValue('LOTE-', 'batch_number');
+            $lote->barcode ??= static::uniqueValue('AZ', 'barcode');
         });
     }
 
@@ -74,12 +74,12 @@ class Batch extends Model
     /**
      * Build a batch number or barcode that is not already taken.
      */
-    protected static function uniqueValue(string $prefix, string $column): string
+    protected static function uniqueValue(string $prefijo, string $columna): string
     {
         do {
-            $value = $prefix.strtoupper(Str::random(9));
-        } while (static::query()->where($column, $value)->exists());
+            $valor = $prefijo.strtoupper(Str::random(9));
+        } while (static::query()->where($columna, $valor)->exists());
 
-        return $value;
+        return $valor;
     }
 }

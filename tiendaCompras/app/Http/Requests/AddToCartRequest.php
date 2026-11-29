@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 class AddToCartRequest extends FormRequest
 {
     /**
-     * The cart is open to every visitor, signed in or not.
+     * The route is protected by the auth middleware.
      */
     public function authorize(): bool
     {
@@ -29,7 +29,7 @@ class AddToCartRequest extends FormRequest
                 'required',
                 'integer',
                 Rule::exists('products', 'id')->where(
-                    fn (Builder $query) => $query->where('is_active', true),
+                    fn (Builder $consulta) => $consulta->where('is_active', true),
                 ),
             ],
             'quantity' => ['required', 'integer', 'min:1', 'max:99'],

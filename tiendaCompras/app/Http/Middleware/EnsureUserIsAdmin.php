@@ -11,12 +11,12 @@ class EnsureUserIsAdmin
     /**
      * Restrict admin-only screens to administrator accounts.
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $peticion, Closure $siguiente): Response
     {
-        if (! $request->user()?->is_admin) {
+        if (! $peticion->user()?->is_admin) {
             abort(403, 'Solo los administradores pueden entrar a esta sección.');
         }
 
-        return $next($request);
+        return $siguiente($peticion);
     }
 }

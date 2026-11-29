@@ -10,14 +10,14 @@ new class extends Component {
      *
      * @var Collection<int, Category>
      */
-    public Collection $categories;
+    public Collection $categorias;
 
     /**
      * Mount the component.
      */
     public function mount(): void
     {
-        $this->categories = Category::query()
+        $this->categorias = Category::query()
             ->with('children')
             ->whereNull('parent_id')
             ->orderBy('name')
@@ -32,18 +32,18 @@ new class extends Component {
         <flux:separator variant="subtle" />
     </div>
 
-    @if ($categories->isEmpty())
+    @if ($categorias->isEmpty())
         <div class="card text-center text-sm text-muted">
             No hay categorías registradas.
         </div>
     @else
         <div class="settings-grid">
-            @foreach ($categories as $category)
+            @foreach ($categorias as $categoria)
                 <div class="card">
                     <div class="form-actions form-actions--between">
-                        <h2 class="text-strong">{{ $category->name }}</h2>
+                        <h2 class="text-strong">{{ $categoria->name }}</h2>
                         <span class="text-xs text-muted">
-                            @if ($category->is_active)
+                            @if ($categoria->is_active)
                                 Activa
                             @else
                                 Inactiva
@@ -51,17 +51,17 @@ new class extends Component {
                         </span>
                     </div>
 
-                    @if ($category->description)
-                        <p class="text-sm text-muted">{{ $category->description }}</p>
+                    @if ($categoria->description)
+                        <p class="text-sm text-muted">{{ $categoria->description }}</p>
                     @endif
 
-                    @if ($category->children->isNotEmpty())
+                    @if ($categoria->children->isNotEmpty())
                         <ul>
-                            @foreach ($category->children as $child)
+                            @foreach ($categoria->children as $subcategoria)
                                 <li class="form-actions form-actions--between text-sm">
-                                    <span>{{ $child->name }}</span>
+                                    <span>{{ $subcategoria->name }}</span>
                                     <span class="text-xs text-muted">
-                                        @if ($child->is_active)
+                                        @if ($subcategoria->is_active)
                                             Visible
                                         @else
                                             Oculta

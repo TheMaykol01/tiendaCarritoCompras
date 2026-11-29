@@ -1,15 +1,15 @@
 @props([
-    'icon' => 'phone',
+    'icono' => 'phone',
 ])
 
 <svg
-    class="product-card__icon"
+    {{ $attributes->class(['product-card__icon']) }}
     fill="none"
     stroke="currentColor"
     stroke-width="1.5"
     viewBox="0 0 24 24"
     aria-hidden="true"
->{!! match ($icon) {
+>{!! match ($icono) {
     'laptop' => '<path d="M6 5.5h12v10H6z"/><path d="M3.5 18.5h17"/>',
     'keyboard' => '<rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 11h.01M11 11h.01M15 11h.01M8 14h8"/>',
     'mouse' => '<rect x="7" y="3.5" width="10" height="17" rx="5"/><path d="M12 7v3"/>',

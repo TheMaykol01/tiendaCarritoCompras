@@ -1,18 +1,16 @@
 "use strict";
 
 /**
- * main.js — Archivo principal de JavaScript de la tienda AZUL.
+ * main.js — JavaScript principal de CodeTechMarket.
  *
- * Los datos del catálogo y las sucursales los aporta Laravel en el DOM
- * (elementos [data-product] y .branch-card). El carrito vive en el backend
- * (tabla carts) y este script se encarga de sincronizarlo con /carrito en
- * cada cambio, además de los filtros y la búsqueda.
- *
- * También contiene la lógica del escáner de inventario (html5-qrcode).
+ * El catálogo y las sucursales se renderizan desde Laravel. El carrito vive
+ * en el backend (tabla carts), requiere sesión iniciada y se sincroniza con
+ * /carrito en cada cambio. Aquí también viven los filtros, el menú móvil,
+ * el simulador de pago y el escáner de inventario del panel.
  */
 
 /* ======================================================================
-   0. CONFIGURACIÓN DE APARIENCIA (Flux)
+   0. APARIENCIA DE FLUX
    ====================================================================== */
 
 try {
@@ -22,19 +20,63 @@ try {
     }
   }
 } catch (errorAlmacenamiento) {
-  // Ignorar en caso de restricciones de almacenamiento local
+  // Ignorar restricciones de almacenamiento local.
 }
 
 /* ======================================================================
-   1. CARRITO Y CATÁLOGO (storefront)
+   1. UTILIDADES
+   ====================================================================== */
+
+function esperar(milisegundos) {
+  return new Promise(function (resolver) {
+    window.setTimeout(resolver, milisegundos);
+  });
+}
+
+function escaparHtml(valor) {
+  return String(valor).replace(/[&<>"']/g, function (caracter) {
+    var reemplazos = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;",
+    };
+    return reemplazos[caracter];
+  });
+}
+
+function primerMensajeDeError(datos) {
+  if (!datos) {
+    return "";
+  }
+
+  if (datos.errors) {
+    var claves = Object.keys(datos.errors);
+
+    for (var i = 0; i < claves.length; i++) {
+      var lista = datos.errors[claves[i]];
+      if (Array.isArray(lista) && lista.length > 0) {
+        return lista[0];
+      }
+    }
+  }
+
+  if (datos.message) {
+    return datos.message;
+  }
+
+  return "";
+}
+
+/* ======================================================================
+   2. CARRITO Y CATÁLOGO
    ====================================================================== */
 
 var carrito = new Map();
 var elementosServidor = new Map();
 var totalServidor = 0;
 var categoriaActiva = null;
-
-var catalogo = new Map();
 
 var rejillaProductos = document.getElementById("product-grid");
 var contadorCatalogo = document.getElementById("catalog-count");
@@ -49,6 +91,9 @@ var listaArticulos = document.getElementById("cart-items");
 var etiquetaTotalCarrito = document.getElementById("cart-total");
 var botonFinalizarCompra = document.getElementById("checkout-button");
 var errorCarrito = document.getElementById("cart-error");
+
+var botonMenu = document.getElementById("nav-toggle");
+var navegacion = document.getElementById("site-nav");
 
 var puntosDeAcceso = {
   mostrar: null,
@@ -72,9 +117,12 @@ if (metaCsrf) {
   tokenCsrf = metaCsrf.content;
 }
 
-/**
- * Petición JSON contra el backend; devuelve { exito, datos }.
- */
+var urlInicioSesion = null;
+var metaInicioSesion = document.querySelector('meta[name="login-url"]');
+if (metaInicioSesion) {
+  urlInicioSesion = metaInicioSesion.content;
+}
+
 function solicitarJson(metodo, url, cuerpo) {
   if (!url) {
     return Promise.resolve({ exito: false, datos: null });
@@ -100,6 +148,11 @@ function solicitarJson(metodo, url, cuerpo) {
 
   return fetch(url, opciones)
     .then(function (respuesta) {
+      if (respuesta.status === 401 && urlInicioSesion) {
+        window.location.assign(urlInicioSesion);
+        return { exito: false, datos: null };
+      }
+
       return respuesta
         .json()
         .catch(function () {
@@ -112,22 +165,6 @@ function solicitarJson(metodo, url, cuerpo) {
     .catch(function () {
       return { exito: false, datos: null };
     });
-}
-
-function hidratarCatalogo() {
-  var tarjetas = document.querySelectorAll("[data-product-id]");
-
-  for (var i = 0; i < tarjetas.length; i++) {
-    var tarjeta = tarjetas[i];
-    var idProducto = Number(tarjeta.dataset.productId);
-
-    catalogo.set(idProducto, {
-      id: idProducto,
-      nombre: tarjeta.dataset.productName,
-      precio: Number(tarjeta.dataset.productPrice),
-      categoria: tarjeta.dataset.productCategory,
-    });
-  }
 }
 
 function formatearPrecio(valor) {
@@ -147,6 +184,10 @@ function totalArticulosCarrito() {
 }
 
 function renderizarInsigniaCarrito() {
+  if (!insigniaCarrito) {
+    return;
+  }
+
   var total = totalArticulosCarrito();
   insigniaCarrito.textContent = String(total);
 
@@ -158,6 +199,10 @@ function renderizarInsigniaCarrito() {
 }
 
 function renderizarArticulosCarrito() {
+  if (!listaArticulos) {
+    return;
+  }
+
   if (carrito.size === 0) {
     listaArticulos.innerHTML =
       '<div class="cart-empty">' +
@@ -175,6 +220,8 @@ function renderizarArticulosCarrito() {
       return;
     }
 
+    var nombreSeguro = escaparHtml(producto.nombre);
+
     fragmentos.push(
       '<article class="cart-item">' +
         '<div class="cart-item__thumb">' +
@@ -182,7 +229,7 @@ function renderizarArticulosCarrito() {
         "</div>" +
         '<div class="cart-item__info">' +
         '<p class="cart-item__name">' +
-        producto.nombre +
+        nombreSeguro +
         "</p>" +
         '<p class="cart-item__price">' +
         formatearPrecio(producto.precio) +
@@ -202,7 +249,7 @@ function renderizarArticulosCarrito() {
         '<button type="button" data-quitar-del-carrito="' +
         id +
         '" aria-label="Eliminar ' +
-        producto.nombre +
+        nombreSeguro +
         '" class="cart-item__remove">' +
         '<svg class="icon--sm" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>' +
         "</button>" +
@@ -216,11 +263,21 @@ function renderizarArticulosCarrito() {
 function refrescarVistasCarrito() {
   renderizarInsigniaCarrito();
   renderizarArticulosCarrito();
-  etiquetaTotalCarrito.textContent = formatearPrecio(totalServidor);
-  botonFinalizarCompra.disabled = carrito.size === 0;
+
+  if (etiquetaTotalCarrito) {
+    etiquetaTotalCarrito.textContent = formatearPrecio(totalServidor);
+  }
+
+  if (botonFinalizarCompra) {
+    botonFinalizarCompra.disabled = carrito.size === 0;
+  }
 }
 
 function animarInsigniaCarrito() {
+  if (!insigniaCarrito) {
+    return;
+  }
+
   insigniaCarrito.animate(
     [
       { transform: "scale(1)" },
@@ -246,9 +303,6 @@ function ocultarErrorCarrito() {
   errorCarrito.hidden = true;
 }
 
-/**
- * Reemplaza ":productId" en las URLs parametrizadas.
- */
 function urlParaProducto(plantilla, idProducto) {
   if (!plantilla) {
     return null;
@@ -256,9 +310,6 @@ function urlParaProducto(plantilla, idProducto) {
   return plantilla.replace(":productId", String(idProducto));
 }
 
-/**
- * Refleja en pantalla la respuesta del backend.
- */
 function aplicarCarritoServidor(datos) {
   carrito.clear();
   elementosServidor.clear();
@@ -285,10 +336,6 @@ function aplicarCarritoServidor(datos) {
   }
 }
 
-/**
- * Envía un cambio al backend; mientras responde el estado local queda
- * pintado y, si falla, se revierte a lo que tenía antes.
- */
 function mutarCarrito(metodo, idProducto, cuerpo) {
   var instantanea = new Map(carrito);
 
@@ -312,8 +359,9 @@ function mutarCarrito(metodo, idProducto, cuerpo) {
       });
 
       var mensajeError = "No se pudo actualizar tu carrito.";
-      if (resultado.datos && resultado.datos.message) {
-        mensajeError = resultado.datos.message;
+      var mensajeServidor = primerMensajeDeError(resultado.datos);
+      if (mensajeServidor) {
+        mensajeError = mensajeServidor;
       }
       mostrarErrorCarrito(mensajeError);
     }
@@ -423,97 +471,500 @@ function marcarChipActivo(valor) {
   }
 }
 
+function categoriaDesdeUrl() {
+  var parametros = new URLSearchParams(window.location.search);
+  return parametros.get("categoria") || "";
+}
+
+function sincronizarCategoriaEnUrl(valor) {
+  var url = new URL(window.location.href);
+
+  if (valor) {
+    url.searchParams.set("categoria", valor);
+  } else {
+    url.searchParams.delete("categoria");
+  }
+
+  window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+}
+
 function abrirCarrito() {
+  if (!panelCarrito || !fondoCarrito) {
+    return;
+  }
+
   panelCarrito.classList.add("is-open");
   fondoCarrito.classList.add("is-open");
   document.body.style.overflow = "hidden";
 }
 
 function cerrarCarrito() {
+  if (!panelCarrito || !fondoCarrito) {
+    return;
+  }
+
   panelCarrito.classList.remove("is-open");
   fondoCarrito.classList.remove("is-open");
+
+  var simuladorAbierto = simuladorCompra && !simuladorCompra.hidden;
+  if (!simuladorAbierto) {
+    document.body.style.overflow = "";
+  }
+}
+
+/* ======================================================================
+   3. CONFIRMACIÓN DE ACCIONES
+   ====================================================================== */
+
+var dialogoConfirmacion = document.getElementById("confirm-dialog");
+var tituloConfirmacion = document.getElementById("confirm-title");
+var mensajeConfirmacion = document.getElementById("confirm-message");
+var botonAceptarConfirmacion = document.getElementById("confirm-accept");
+var botonCancelarConfirmacion = document.getElementById("confirm-cancel");
+var resolverConfirmacion = null;
+var focoAntesDeConfirmar = null;
+
+function restaurarDesplazamientoPagina() {
+  var carritoAbierto =
+    panelCarrito && panelCarrito.classList.contains("is-open");
+  var pagoAbierto = simuladorCompra && !simuladorCompra.hidden;
+  var confirmacionAbierta = dialogoConfirmacion && !dialogoConfirmacion.hidden;
+
+  if (carritoAbierto || pagoAbierto || confirmacionAbierta) {
+    document.body.style.overflow = "hidden";
+    return;
+  }
+
   document.body.style.overflow = "";
 }
 
-function finalizarCompra() {
-  var campoNombre = document.getElementById("checkout-name");
-  var campoCorreo = document.getElementById("checkout-email");
+function solicitarConfirmacion(opciones) {
+  var ajustes = opciones || {};
 
-  var nombre = "";
-  if (campoNombre) {
-    nombre = campoNombre.value.trim();
+  if (
+    !dialogoConfirmacion ||
+    !tituloConfirmacion ||
+    !mensajeConfirmacion ||
+    !botonAceptarConfirmacion
+  ) {
+    return Promise.resolve(true);
   }
 
-  var correo = "";
-  if (campoCorreo) {
-    correo = campoCorreo.value.trim();
+  if (resolverConfirmacion) {
+    cerrarDialogoConfirmacion(false);
   }
 
-  var textoOriginal = botonFinalizarCompra.textContent;
+  return new Promise(function (resolver) {
+    var esPeligrosa = Boolean(ajustes.peligro);
 
-  botonFinalizarCompra.disabled = true;
-  botonFinalizarCompra.textContent = "Procesando…";
+    resolverConfirmacion = resolver;
+    focoAntesDeConfirmar = document.activeElement;
 
-  solicitarJson("post", puntosDeAcceso.finalizarCompra, {
-    customer_name: nombre,
-    customer_email: correo,
-  }).then(function (resultado) {
-    botonFinalizarCompra.disabled = false;
-    botonFinalizarCompra.textContent = textoOriginal;
+    tituloConfirmacion.textContent = ajustes.titulo || "¿Confirmas esta acción?";
+    mensajeConfirmacion.textContent = ajustes.mensaje || "";
+    botonAceptarConfirmacion.textContent = ajustes.aceptar || "Sí, continuar";
+    botonAceptarConfirmacion.classList.toggle("btn--danger", esPeligrosa);
+    botonAceptarConfirmacion.classList.toggle("btn--lime", !esPeligrosa);
 
-    if (!resultado.exito) {
-      var datos = resultado.datos;
-      if (!datos) {
-        datos = {};
-      }
-
-      var primerMensaje = null;
-
-      if (datos.errors) {
-        var claves = Object.keys(datos.errors);
-        if (claves.length > 0) {
-          var primeraLista = datos.errors[claves[0]];
-          if (primeraLista && primeraLista.length > 0) {
-            primerMensaje = primeraLista[0];
-          }
-        }
-      }
-
-      if (!primerMensaje) {
-        if (datos.message) {
-          primerMensaje = datos.message;
-        }
-      }
-
-      if (!primerMensaje) {
-        primerMensaje = "No se pudo completar la compra.";
-      }
-
-      mostrarErrorCarrito(primerMensaje);
-      return;
+    if (botonCancelarConfirmacion) {
+      botonCancelarConfirmacion.textContent = ajustes.cancelar || "Volver";
     }
 
-    var redireccion = "/";
-    if (resultado.datos && resultado.datos.redirect) {
-      redireccion = resultado.datos.redirect;
-    }
-    window.location.assign(redireccion);
+    dialogoConfirmacion.hidden = false;
+    document.body.style.overflow = "hidden";
+
+    window.setTimeout(function () {
+      botonAceptarConfirmacion.focus();
+    }, 40);
   });
 }
 
-function vincularEventos() {
+function cerrarDialogoConfirmacion(confirmado) {
+  if (!dialogoConfirmacion || dialogoConfirmacion.hidden) {
+    return;
+  }
+
+  dialogoConfirmacion.hidden = true;
+  restaurarDesplazamientoPagina();
+
+  var resolver = resolverConfirmacion;
+  var foco = focoAntesDeConfirmar;
+
+  resolverConfirmacion = null;
+  focoAntesDeConfirmar = null;
+
+  if (typeof resolver === "function") {
+    resolver(Boolean(confirmado));
+  }
+
+  if (foco && typeof foco.focus === "function") {
+    foco.focus();
+  }
+}
+
+function inicializarConfirmaciones() {
+  if (!dialogoConfirmacion) {
+    return;
+  }
+
+  if (botonAceptarConfirmacion) {
+    botonAceptarConfirmacion.addEventListener("click", function () {
+      cerrarDialogoConfirmacion(true);
+    });
+  }
+
+  if (botonCancelarConfirmacion) {
+    botonCancelarConfirmacion.addEventListener("click", function () {
+      cerrarDialogoConfirmacion(false);
+    });
+  }
+
+  dialogoConfirmacion.addEventListener("click", function (evento) {
+    if (evento.target === dialogoConfirmacion) {
+      cerrarDialogoConfirmacion(false);
+    }
+  });
+
+  document.addEventListener("keydown", function (evento) {
+    if (evento.key !== "Escape" || dialogoConfirmacion.hidden) {
+      return;
+    }
+
+    evento.preventDefault();
+    evento.stopImmediatePropagation();
+    cerrarDialogoConfirmacion(false);
+  });
+
+  document.addEventListener("submit", function (evento) {
+    var formulario = evento.target;
+
+    if (
+      !formulario.matches ||
+      !formulario.matches("form[data-confirm-submit]")
+    ) {
+      return;
+    }
+
+    if (formulario.dataset.confirmado === "true") {
+      return;
+    }
+
+    evento.preventDefault();
+
+    solicitarConfirmacion({
+      titulo: formulario.dataset.confirmTitle,
+      mensaje: formulario.dataset.confirmMessage,
+      aceptar: formulario.dataset.confirmAccept,
+      peligro: formulario.dataset.confirmDanger === "true",
+    }).then(function (confirmado) {
+      if (!confirmado) {
+        return;
+      }
+
+      formulario.dataset.confirmado = "true";
+      formulario.requestSubmit();
+    });
+  });
+}
+
+/* ======================================================================
+   4. SIMULADOR DE COMPRA
+   ====================================================================== */
+
+var simuladorCompra = document.getElementById("checkout-simulator");
+var botonCerrarPago = document.getElementById("pay-close");
+var botonConfirmarPago = document.getElementById("pay-confirm");
+var botonReintentarPago = document.getElementById("pay-retry");
+var botonCerrarPagoError = document.getElementById("pay-error-close");
+var botonCerrarPagoExito = document.getElementById("pay-success-close");
+var totalPago = document.getElementById("pay-total");
+var cantidadPago = document.getElementById("pay-count");
+var mensajePagoExito = document.getElementById("pay-success-message");
+var enlacePagoExito = document.getElementById("pay-success-link");
+var mensajePagoError = document.getElementById("pay-error-message");
+var compraEnCurso = false;
+var temporizadoresPago = [];
+
+function mostrarPasoPago(nombre) {
+  if (!simuladorCompra) {
+    return;
+  }
+
+  var pasos = simuladorCompra.querySelectorAll("[data-pay-step]");
+  for (var i = 0; i < pasos.length; i++) {
+    pasos[i].hidden = pasos[i].dataset.payStep !== nombre;
+  }
+}
+
+function actualizarResumenPago() {
+  if (cantidadPago) {
+    cantidadPago.textContent = String(totalArticulosCarrito());
+  }
+
+  if (totalPago) {
+    totalPago.textContent = formatearPrecio(totalServidor);
+  }
+}
+
+function reiniciarProgresoPago() {
+  if (!simuladorCompra) {
+    return;
+  }
+
+  var etapas = simuladorCompra.querySelectorAll("[data-pay-stage]");
+  for (var i = 0; i < etapas.length; i++) {
+    etapas[i].classList.remove("is-active");
+    etapas[i].classList.remove("is-done");
+  }
+}
+
+function activarEtapaPago(indice) {
+  if (!simuladorCompra) {
+    return;
+  }
+
+  var etapas = simuladorCompra.querySelectorAll("[data-pay-stage]");
+  for (var i = 0; i < etapas.length; i++) {
+    etapas[i].classList.toggle("is-active", i === indice);
+    etapas[i].classList.toggle("is-done", i < indice);
+  }
+}
+
+function completarProgresoPago() {
+  if (!simuladorCompra) {
+    return;
+  }
+
+  var etapas = simuladorCompra.querySelectorAll("[data-pay-stage]");
+  for (var i = 0; i < etapas.length; i++) {
+    etapas[i].classList.remove("is-active");
+    etapas[i].classList.add("is-done");
+  }
+}
+
+function limpiarTemporizadoresPago() {
+  while (temporizadoresPago.length > 0) {
+    window.clearTimeout(temporizadoresPago.shift());
+  }
+}
+
+function animarProgresoPago() {
+  activarEtapaPago(0);
+
+  temporizadoresPago.push(
+    window.setTimeout(function () {
+      activarEtapaPago(1);
+    }, 600)
+  );
+
+  temporizadoresPago.push(
+    window.setTimeout(function () {
+      activarEtapaPago(2);
+    }, 1200)
+  );
+}
+
+function reiniciarSimuladorPago() {
+  limpiarTemporizadoresPago();
+  compraEnCurso = false;
+  mostrarPasoPago("review");
+  reiniciarProgresoPago();
+
+  if (botonConfirmarPago) {
+    botonConfirmarPago.disabled = false;
+    botonConfirmarPago.textContent = "Pagar y confirmar";
+  }
+}
+
+function abrirSimuladorCompra() {
+  if (!simuladorCompra || carrito.size === 0) {
+    return;
+  }
+
+  actualizarResumenPago();
+  reiniciarSimuladorPago();
+  simuladorCompra.hidden = false;
+  document.body.style.overflow = "hidden";
+
+  window.setTimeout(function () {
+    if (botonConfirmarPago) {
+      botonConfirmarPago.focus();
+    }
+  }, 80);
+}
+
+function cerrarSimuladorCompra() {
+  if (!simuladorCompra || compraEnCurso) {
+    return;
+  }
+
+  simuladorCompra.hidden = true;
+  limpiarTemporizadoresPago();
+
+  var carritoAbierto = panelCarrito && panelCarrito.classList.contains("is-open");
+  if (!carritoAbierto) {
+    document.body.style.overflow = "";
+  }
+}
+
+function solicitarConfirmacionDeCompra() {
+  if (compraEnCurso || !simuladorCompra) {
+    return;
+  }
+
+  var cantidad = totalArticulosCarrito();
+  var sustantivo = "artículos";
+
+  if (cantidad === 1) {
+    sustantivo = "artículo";
+  }
+
+  solicitarConfirmacion({
+    titulo: "¿Finalizar la compra?",
+    mensaje:
+      "Confirmarás " +
+      cantidad +
+      " " +
+      sustantivo +
+      " por un total de " +
+      formatearPrecio(totalServidor) +
+      ". Se generará tu pedido con pago simulado.",
+    aceptar: "Sí, pagar y confirmar",
+    cancelar: "Revisar de nuevo",
+  }).then(function (confirmado) {
+    if (confirmado) {
+      iniciarPagoSimulado();
+    }
+  });
+}
+
+function iniciarPagoSimulado() {
+  if (compraEnCurso || !simuladorCompra) {
+    return;
+  }
+
+  compraEnCurso = true;
+  limpiarTemporizadoresPago();
+  mostrarPasoPago("processing");
+  reiniciarProgresoPago();
+  animarProgresoPago();
+
+  if (botonConfirmarPago) {
+    botonConfirmarPago.disabled = true;
+  }
+
+  Promise.all([
+    solicitarJson("post", puntosDeAcceso.finalizarCompra),
+    esperar(1800),
+  ]).then(function (resultados) {
+    var resultado = resultados[0];
+    completarProgresoPago();
+    compraEnCurso = false;
+
+    if (resultado.exito) {
+      var mensaje = "Tu pedido quedó registrado.";
+      if (resultado.datos && resultado.datos.message) {
+        mensaje = resultado.datos.message;
+      }
+
+      if (mensajePagoExito) {
+        mensajePagoExito.textContent = mensaje;
+      }
+
+      if (enlacePagoExito && resultado.datos && resultado.datos.redirect) {
+        enlacePagoExito.href = resultado.datos.redirect;
+      }
+
+      carrito.clear();
+      elementosServidor.clear();
+      totalServidor = 0;
+      refrescarVistasCarrito();
+      mostrarPasoPago("success");
+      return;
+    }
+
+    var mensajeError = primerMensajeDeError(resultado.datos);
+    if (!mensajeError) {
+      mensajeError = "No se pudo completar la compra.";
+    }
+
+    if (mensajePagoError) {
+      mensajePagoError.textContent = mensajeError;
+    }
+
+    mostrarPasoPago("error");
+  });
+}
+
+function inicializarSimuladorPago() {
+  if (!simuladorCompra) {
+    return;
+  }
+
+  if (botonCerrarPago) {
+    botonCerrarPago.addEventListener("click", cerrarSimuladorCompra);
+  }
+
+  if (botonConfirmarPago) {
+    botonConfirmarPago.addEventListener("click", solicitarConfirmacionDeCompra);
+  }
+
+  if (botonReintentarPago) {
+    botonReintentarPago.addEventListener("click", function () {
+      reiniciarSimuladorPago();
+
+      if (botonConfirmarPago) {
+        botonConfirmarPago.focus();
+      }
+    });
+  }
+
+  if (botonCerrarPagoError) {
+    botonCerrarPagoError.addEventListener("click", cerrarSimuladorCompra);
+  }
+
+  if (botonCerrarPagoExito) {
+    botonCerrarPagoExito.addEventListener("click", function () {
+      cerrarSimuladorCompra();
+      cerrarCarrito();
+    });
+  }
+
+  simuladorCompra.addEventListener("click", function (evento) {
+    if (evento.target === simuladorCompra) {
+      cerrarSimuladorCompra();
+    }
+  });
+
+  document.addEventListener("keydown", function (evento) {
+    if (evento.key !== "Escape" || simuladorCompra.hidden) {
+      return;
+    }
+
+    cerrarSimuladorCompra();
+  });
+}
+
+/* ======================================================================
+   5. FILTROS, MENÚ Y CARRITO
+   ====================================================================== */
+
+function inicializarFiltros() {
   if (contenedorChips) {
     contenedorChips.addEventListener("click", function (evento) {
       var chip = evento.target.closest("[data-category]");
       if (!chip) {
         return;
       }
+
       if (chip.dataset.category) {
         categoriaActiva = chip.dataset.category;
       } else {
         categoriaActiva = null;
       }
+
       marcarChipActivo(chip.dataset.category);
+      sincronizarCategoriaEnUrl(chip.dataset.category);
       aplicarFiltros();
     });
   }
@@ -522,51 +973,134 @@ function vincularEventos() {
     campoBusqueda.addEventListener("input", function () {
       categoriaActiva = null;
       marcarChipActivo("");
+      sincronizarCategoriaEnUrl("");
       aplicarFiltros();
     });
   }
 
-  if (rejillaProductos) {
-    rejillaProductos.addEventListener("click", function (evento) {
-      var boton = evento.target.closest("[data-add-to-cart]");
-      if (boton) {
-        agregarAlCarrito(Number(boton.dataset.addToCart));
+  var categoriaInicial = categoriaDesdeUrl();
+  if (categoriaInicial) {
+    categoriaActiva = categoriaInicial;
+  }
+
+  marcarChipActivo(categoriaInicial);
+  aplicarFiltros();
+}
+
+function inicializarMenuMovil() {
+  if (!botonMenu || !navegacion) {
+    return;
+  }
+
+  function cerrarMenu() {
+    navegacion.classList.remove("is-open");
+    botonMenu.setAttribute("aria-expanded", "false");
+    botonMenu.setAttribute("aria-label", "Abrir menú");
+  }
+
+  botonMenu.addEventListener("click", function () {
+    var estaAbierto = navegacion.classList.contains("is-open");
+
+    if (estaAbierto) {
+      cerrarMenu();
+      return;
+    }
+
+    navegacion.classList.add("is-open");
+    botonMenu.setAttribute("aria-expanded", "true");
+    botonMenu.setAttribute("aria-label", "Cerrar menú");
+  });
+
+  navegacion.addEventListener("click", function (evento) {
+    if (evento.target.closest("a")) {
+      cerrarMenu();
+    }
+  });
+
+  document.addEventListener("keydown", function (evento) {
+    if (evento.key === "Escape") {
+      cerrarMenu();
+    }
+  });
+
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 960) {
+      cerrarMenu();
+    }
+  });
+}
+
+function inicializarCarrito() {
+  if (!botonCarrito || !panelCarrito) {
+    return;
+  }
+
+  if (listaArticulos) {
+    listaArticulos.addEventListener("click", function (evento) {
+      var paso = evento.target.closest("[data-cambiar-cantidad]");
+      if (paso) {
+        cambiarCantidad(
+          Number(paso.dataset.cambiarCantidad),
+          Number(paso.dataset.delta)
+        );
+        return;
+      }
+
+      var quitar = evento.target.closest("[data-quitar-del-carrito]");
+      if (quitar) {
+        quitarDelCarrito(Number(quitar.dataset.quitarDelCarrito));
       }
     });
   }
 
-  if (!botonCarrito) {
-    return;
+  botonCarrito.addEventListener("click", abrirCarrito);
+
+  if (botonCerrarCarrito) {
+    botonCerrarCarrito.addEventListener("click", cerrarCarrito);
   }
 
-  listaArticulos.addEventListener("click", function (evento) {
-    var paso = evento.target.closest("[data-cambiar-cantidad]");
-    if (paso) {
-      cambiarCantidad(
-        Number(paso.dataset.cambiarCantidad),
-        Number(paso.dataset.delta)
-      );
+  if (fondoCarrito) {
+    fondoCarrito.addEventListener("click", cerrarCarrito);
+  }
+
+  if (botonFinalizarCompra) {
+    botonFinalizarCompra.addEventListener("click", abrirSimuladorCompra);
+  }
+
+  document.addEventListener("keydown", function (evento) {
+    if (evento.key !== "Escape") {
       return;
     }
 
-    var quitar = evento.target.closest("[data-quitar-del-carrito]");
-    if (quitar) {
-      quitarDelCarrito(Number(quitar.dataset.quitarDelCarrito));
+    if (simuladorCompra && !simuladorCompra.hidden) {
+      return;
     }
+
+    cerrarCarrito();
   });
 
-  botonCarrito.addEventListener("click", abrirCarrito);
-  botonCerrarCarrito.addEventListener("click", cerrarCarrito);
-  fondoCarrito.addEventListener("click", cerrarCarrito);
+  refrescarVistasCarrito();
+  cargarCarritoRemoto();
+}
 
-  document.addEventListener("keydown", function (evento) {
-    if (evento.key === "Escape") {
-      cerrarCarrito();
+function inicializarCatalogoInteractivo() {
+  document.addEventListener("click", function (evento) {
+    var boton = evento.target.closest("[data-add-to-cart]");
+
+    if (!boton || !botonCarrito) {
+      return;
     }
-  });
 
-  botonFinalizarCompra.addEventListener("click", function () {
-    finalizarCompra();
+    agregarAlCarrito(Number(boton.dataset.addToCart));
+
+    var textoOriginal = boton.textContent;
+    boton.textContent = "Añadido ✓";
+    boton.disabled = true;
+
+    window.setTimeout(function () {
+      boton.textContent = textoOriginal;
+      boton.disabled = false;
+    }, 900);
   });
 }
 
@@ -581,19 +1115,88 @@ function cargarCarritoRemoto() {
   });
 }
 
-/* Inicialización del catálogo y carrito */
-hidratarCatalogo();
-marcarChipActivo("");
-actualizarContadorCatalogo();
+/* ======================================================================
+   6. CARRUSEL DE PEDIDOS
+   ====================================================================== */
 
-if (botonCarrito) {
-  refrescarVistasCarrito();
-  vincularEventos();
-  cargarCarritoRemoto();
+var carruselesInicializados = new WeakSet();
+
+function inicializarCarruseles() {
+  var carruseles = document.querySelectorAll("[data-carrusel]");
+
+  for (var i = 0; i < carruseles.length; i++) {
+    inicializarCarrusel(carruseles[i]);
+  }
 }
 
+function inicializarCarrusel(carrusel) {
+  if (carruselesInicializados.has(carrusel)) {
+    return;
+  }
+
+  var pista = carrusel.querySelector("[data-carrusel-pista]");
+  var botonAnterior = carrusel.querySelector("[data-carrusel-anterior]");
+  var botonSiguiente = carrusel.querySelector("[data-carrusel-siguiente]");
+
+  if (!pista || !botonAnterior || !botonSiguiente) {
+    return;
+  }
+
+  carruselesInicializados.add(carrusel);
+
+  function anchoDePaso() {
+    var tarjeta = pista.querySelector("[data-carrusel-item]");
+
+    if (!tarjeta) {
+      return pista.clientWidth;
+    }
+
+    var separacion = parseFloat(window.getComputedStyle(pista).columnGap) || 0;
+
+    return tarjeta.getBoundingClientRect().width + separacion;
+  }
+
+  function actualizarControles() {
+    var recorridoMaximo = pista.scrollWidth - pista.clientWidth;
+
+    botonAnterior.disabled = pista.scrollLeft <= 2;
+    botonSiguiente.disabled = pista.scrollLeft >= recorridoMaximo - 2;
+  }
+
+  function desplazar(direccion) {
+    pista.scrollBy({
+      left: anchoDePaso() * direccion,
+      behavior: "smooth",
+    });
+  }
+
+  botonAnterior.addEventListener("click", function () {
+    desplazar(-1);
+  });
+
+  botonSiguiente.addEventListener("click", function () {
+    desplazar(1);
+  });
+
+  pista.addEventListener("scroll", actualizarControles, { passive: true });
+  window.addEventListener("resize", actualizarControles);
+
+  actualizarControles();
+}
+
+document.addEventListener("livewire:navigated", inicializarCarruseles);
+
+/* Inicialización del storefront */
+inicializarConfirmaciones();
+inicializarMenuMovil();
+inicializarFiltros();
+inicializarCatalogoInteractivo();
+inicializarCarrito();
+inicializarSimuladorPago();
+inicializarCarruseles();
+
 /* ======================================================================
-   2. ESCÁNER DE INVENTARIO (panel admin)
+   7. ESCÁNER DE INVENTARIO (panel admin)
    ====================================================================== */
 
 function inicializarEscaner() {

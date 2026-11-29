@@ -43,8 +43,8 @@ Tienda online con carrito de compras y sistema administrativo para el personal. 
 | `/sucursales`  | Sucursales y delivery           |
 | `/nosotros`    | Misión y visión                 |
 | `/contacto`    | Formulario de contacto          |
-| `/dashboard`   | Panel (requiere autenticación)  |
-| `/categories`  | Gestión de categorías           |
+| `/personal/dashboard`   | Panel del personal (requiere autenticación y correo verificado) |
+| `/personal/categories`  | Gestión de categorías                                             |
 
 ## Desarrollo
 

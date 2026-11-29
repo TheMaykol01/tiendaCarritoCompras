@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Cart;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Cart>
@@ -19,7 +19,7 @@ class CartFactory extends Factory
     public function definition(): array
     {
         return [
-            'session_token' => Str::random(24),
+            'user_id' => User::factory(),
         ];
     }
 }

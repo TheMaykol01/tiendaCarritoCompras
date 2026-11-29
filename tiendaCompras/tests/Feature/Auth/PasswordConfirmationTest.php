@@ -4,35 +4,35 @@ use App\Models\User;
 use Livewire\Volt\Volt;
 
 test('confirm password screen can be rendered', function () {
-    $user = User::factory()->create();
+    $usuario = User::factory()->create();
 
-    $response = $this->actingAs($user)->get('/confirm-password');
+    $respuesta = $this->actingAs($usuario)->get('/confirm-password');
 
-    $response->assertStatus(200);
+    $respuesta->assertStatus(200);
 });
 
 test('password can be confirmed', function () {
-    $user = User::factory()->create();
+    $usuario = User::factory()->create();
 
-    $this->actingAs($user);
+    $this->actingAs($usuario);
 
-    $response = Volt::test('auth.confirm-password')
+    $respuesta = Volt::test('auth.confirm-password')
         ->set('password', 'password')
         ->call('confirmPassword');
 
-    $response
+    $respuesta
         ->assertHasNoErrors()
-        ->assertRedirect(route('home', absolute: false));
+        ->assertRedirect(route('home'));
 });
 
 test('password is not confirmed with invalid password', function () {
-    $user = User::factory()->create();
+    $usuario = User::factory()->create();
 
-    $this->actingAs($user);
+    $this->actingAs($usuario);
 
-    $response = Volt::test('auth.confirm-password')
+    $respuesta = Volt::test('auth.confirm-password')
         ->set('password', 'wrong-password')
         ->call('confirmPassword');
 
-    $response->assertHasErrors(['password']);
+    $respuesta->assertHasErrors(['password']);
 });

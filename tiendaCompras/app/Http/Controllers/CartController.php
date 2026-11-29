@@ -8,76 +8,78 @@ use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
     /**
-     * List the items of the current visitor's cart.
+     * List the items of the authenticated user's cart.
      */
-    public function index(): JsonResponse
+    public function index(Request $peticion): JsonResponse
     {
-        return response()->json($this->payload());
+        return response()->json($this->payload(Cart::forUser($peticion->user())));
     }
 
     /**
-     * Add a product to the current visitor's cart.
+     * Add a product to the authenticated user's cart.
      */
-    public function store(AddToCartRequest $request): JsonResponse
+    public function store(AddToCartRequest $peticion): JsonResponse
     {
-        $cart = Cart::resolve();
-        $product = Product::query()->whereKey($request->integer('product_id'))->firstOrFail();
-        $delta = $request->integer('quantity');
+        $carrito = Cart::forUser($peticion->user());
+        $producto = Product::query()->whereKey($peticion->integer('product_id'))->firstOrFail();
+        $incremento = $peticion->integer('quantity');
 
-        $available = (int) $product->batches()->sum('quantity');
-        $requested = $delta + (int) ($cart->items()->where('product_id', $product->id)->value('quantity') ?? 0);
+        $unidadesDisponibles = (int) $producto->batches()->sum('quantity');
+        $unidadesSolicitadas = $incremento + (int) ($carrito->items()->where('product_id', $producto->id)->value('quantity') ?? 0);
 
-        if ($requested > $available) {
+        if ($unidadesSolicitadas > $unidadesDisponibles) {
             return response()->json([
-                'message' => "Solo hay {$available} unidades disponibles de {$product->name}.",
+                'message' => "Solo hay {$unidadesDisponibles} unidades disponibles de {$producto->name}.",
             ], 422);
         }
 
-        $item = $cart->items()->where('product_id', $product->id)->first();
+        $lineaCarrito = $carrito->items()->where('product_id', $producto->id)->first();
 
-        if ($item === null) {
-            $cart->items()->create(['product_id' => $product->id, 'quantity' => $delta]);
+        if ($lineaCarrito === null) {
+            $carrito->items()->create(['product_id' => $producto->id, 'quantity' => $incremento]);
         } else {
-            $item->increment('quantity', $delta);
+            $lineaCarrito->increment('quantity', $incremento);
         }
 
-        return response()->json($this->payload(), 201);
+        return response()->json($this->payload($carrito), 201);
     }
 
     /**
      * Replace the quantity of a product in the cart.
      */
-    public function update(UpdateCartItemRequest $request, Product $product): JsonResponse
+    public function update(UpdateCartItemRequest $peticion, Product $producto): JsonResponse
     {
-        $cart = Cart::resolve();
-        $item = $cart->items()->where('product_id', $product->id)->firstOrFail();
+        $carrito = Cart::forUser($peticion->user());
+        $lineaCarrito = $carrito->items()->where('product_id', $producto->id)->firstOrFail();
 
-        $quantity = $request->integer('quantity');
-        $available = (int) $product->batches()->sum('quantity');
+        $cantidad = $peticion->integer('quantity');
+        $unidadesDisponibles = (int) $producto->batches()->sum('quantity');
 
-        if ($quantity > $available) {
+        if ($cantidad > $unidadesDisponibles) {
             return response()->json([
-                'message' => "Solo hay {$available} unidades disponibles de {$product->name}.",
+                'message' => "Solo hay {$unidadesDisponibles} unidades disponibles de {$producto->name}.",
             ], 422);
         }
 
-        $item->update(['quantity' => $quantity]);
+        $lineaCarrito->update(['quantity' => $cantidad]);
 
-        return response()->json($this->payload());
+        return response()->json($this->payload($carrito));
     }
 
     /**
      * Remove a product from the cart.
      */
-    public function destroy(Product $product): JsonResponse
+    public function destroy(Request $peticion, Product $producto): JsonResponse
     {
-        Cart::resolve()->items()->where('product_id', $product->id)->delete();
+        $carrito = Cart::forUser($peticion->user());
+        $carrito->items()->where('product_id', $producto->id)->delete();
 
-        return response()->json($this->payload());
+        return response()->json($this->payload($carrito));
     }
 
     /**
@@ -85,21 +87,21 @@ class CartController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function payload(): array
+    private function payload(Cart $carrito): array
     {
-        $items = Cart::resolve()->items()->with('product')->get();
+        $lineasCarrito = $carrito->items()->with('product')->get();
 
         return [
-            'items' => $items->map(fn (CartItem $item): array => [
-                'product_id' => $item->product_id,
-                'name' => $item->product->name,
-                'price' => (float) $item->product->price,
-                'quantity' => $item->quantity,
+            'items' => $lineasCarrito->map(fn (CartItem $lineaCarrito): array => [
+                'product_id' => $lineaCarrito->product_id,
+                'name' => $lineaCarrito->product->name,
+                'price' => (float) $lineaCarrito->product->price,
+                'quantity' => $lineaCarrito->quantity,
             ]),
-            'total' => (float) $items->sum(
-                fn (CartItem $item): float => (float) $item->product->price * $item->quantity,
+            'total' => (float) $lineasCarrito->sum(
+                fn (CartItem $lineaCarrito): float => (float) $lineaCarrito->product->price * $lineaCarrito->quantity,
             ),
-            'count' => (int) $items->sum('quantity'),
+            'count' => (int) $lineasCarrito->sum('quantity'),
         ];
     }
 }

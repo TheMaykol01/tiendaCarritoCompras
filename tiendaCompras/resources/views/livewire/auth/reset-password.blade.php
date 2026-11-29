@@ -41,35 +41,35 @@ new #[Layout('components.layouts.auth')] class extends Component {
         // Here we will attempt to reset the user's password. If it is successful we
         // will update the password on an actual user model and persist it to the
         // database. Otherwise we will parse the error and return the response.
-        $status = Password::reset(
+        $estado = Password::reset(
             $this->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user) {
-                $user->forceFill([
+            function ($usuario) {
+                $usuario->forceFill([
                     'password' => Hash::make($this->password),
                     'remember_token' => Str::random(60),
                 ])->save();
 
-                event(new PasswordReset($user));
+                event(new PasswordReset($usuario));
             }
         );
 
         // If the password was successfully reset, we will redirect the user back to
         // the application's home authenticated view. If there is an error we can
         // redirect them back to where they came from with their error message.
-        if ($status != Password::PasswordReset) {
-            $this->addError('email', __($status));
+        if ($estado != Password::PasswordReset) {
+            $this->addError('email', __($estado));
 
             return;
         }
 
-        Session::flash('status', __($status));
+        Session::flash('status', __($estado));
 
         $this->redirectRoute('login', navigate: true);
     }
 }; ?>
 
 <div class="stack">
-    <x-auth-header title="Reset password" description="Please enter your new password below" />
+    <x-auth-header titulo="Restablece tu contraseña" descripcion="Ingresa tu nueva contraseña" />
 
     <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />
@@ -77,7 +77,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
     <form wire:submit="resetPassword" class="stack">
         <!-- Email Address -->
         <div class="field">
-            <flux:input wire:model="email" id="email" label="{{ __('Email') }}" type="email" name="email" required autocomplete="email" />
+            <flux:input wire:model="email" id="email" label="Correo electrónico" type="email" name="email" required autocomplete="email" />
         </div>
 
         <!-- Password -->
@@ -85,12 +85,12 @@ new #[Layout('components.layouts.auth')] class extends Component {
             <flux:input
                 wire:model="password"
                 id="password"
-                label="{{ __('Password') }}"
+                label="Contraseña"
                 type="password"
                 name="password"
                 required
                 autocomplete="new-password"
-                placeholder="Password"
+                placeholder="Contraseña"
             />
         </div>
 
@@ -99,18 +99,18 @@ new #[Layout('components.layouts.auth')] class extends Component {
             <flux:input
                 wire:model="password_confirmation"
                 id="password_confirmation"
-                label="{{ __('Confirm password') }}"
+                label="Confirmar contraseña"
                 type="password"
                 name="password_confirmation"
                 required
                 autocomplete="new-password"
-                placeholder="Confirm password"
+                placeholder="Confirma tu contraseña"
             />
         </div>
 
         <div class="form-actions">
             <flux:button type="submit" variant="primary" class="w-full">
-                {{ __('Reset password') }}
+                Restablecer contraseña
             </flux:button>
         </div>
     </form>

@@ -17,18 +17,18 @@ new class extends Component {
     public function updatePassword(): void
     {
         try {
-            $validated = $this->validate([
+            $datosValidados = $this->validate([
                 'current_password' => ['required', 'string', 'current_password'],
                 'password' => ['required', 'string', Password::defaults(), 'confirmed'],
             ]);
-        } catch (ValidationException $e) {
+        } catch (ValidationException $excepcion) {
             $this->reset('current_password', 'password', 'password_confirmation');
 
-            throw $e;
+            throw $excepcion;
         }
 
         Auth::user()->update([
-            'password' => Hash::make($validated['password']),
+            'password' => Hash::make($datosValidados['password']),
         ]);
 
         $this->reset('current_password', 'password', 'password_confirmation');
@@ -40,12 +40,12 @@ new class extends Component {
 <section class="settings-section">
     @include('partials.settings-heading')
 
-    <x-settings.layout heading="Update password" subheading="Ensure your account is using a long, random password to stay secure">
+    <x-settings.layout titulo="Actualizar contraseña" subtitulo="Usa una contraseña larga y aleatoria para mantener tu cuenta segura">
         <form wire:submit="updatePassword" class="stack">
             <flux:input
                 wire:model="current_password"
                 id="update_password_current_passwordpassword"
-                label="{{ __('Current password') }}"
+                label="Contraseña actual"
                 type="password"
                 name="current_password"
                 required
@@ -54,7 +54,7 @@ new class extends Component {
             <flux:input
                 wire:model="password"
                 id="update_password_password"
-                label="{{ __('New password') }}"
+                label="Nueva contraseña"
                 type="password"
                 name="password"
                 required
@@ -63,7 +63,7 @@ new class extends Component {
             <flux:input
                 wire:model="password_confirmation"
                 id="update_password_password_confirmation"
-                label="{{ __('Confirm Password') }}"
+                label="Confirmar contraseña"
                 type="password"
                 name="password_confirmation"
                 required
@@ -72,11 +72,11 @@ new class extends Component {
 
             <div class="form-actions form-actions--start">
                 <div class="form-actions">
-                    <flux:button variant="primary" type="submit" class="w-full">{{ __('Save') }}</flux:button>
+                    <flux:button variant="primary" type="submit" class="w-full">Guardar</flux:button>
                 </div>
 
                 <x-action-message class="me-3" on="password-updated">
-                    {{ __('Saved.') }}
+                    Guardado.
                 </x-action-message>
             </div>
         </form>

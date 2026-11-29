@@ -1,43 +1,68 @@
-<x-storefront.layout title="Sucursales" description="Encuentra tu sucursal AZUL más cercana y pide delivery por WhatsApp." active="stores">
-    <div class="page--tinted">
-        <section aria-labelledby="branches-title" class="container page">
-            <div class="section--center">
-                <p class="eyebrow">Encuéntranos</p>
-                <h1 id="branches-title" class="title-display title-page">Cerca de ti, en toda la ciudad</h1>
-                <p class="lead">Visítanos en nuestras sucursales o pide a domicilio por WhatsApp. Cada tienda despacha en su zona.</p>
-            </div>
+<x-storefront.layout titulo="Sucursales" descripcion="Encuentra tu sucursal CodeTechMarket más cercana, revisa zonas de delivery y coordina tu retiro." activo="stores">
+    <header class="page-hero">
+        <div class="container page-hero__inner">
+            <p class="eyebrow">Sucursales / {{ count($sucursales) }} puntos</p>
+            <h1 class="page-title">Cuatro puntos.<br /><span>Una misma tienda.</span></h1>
+            <p class="page-hero__lead">
+                Pasa a probar el equipo, retira tu pedido sin costo o pide delivery en tu zona.
+                Cada sucursal despacha con inventario propio.
+            </p>
+        </div>
+    </header>
 
-            <div class="branch-grid">
-                @foreach ($stores as $store)
-                    <article class="branch-card">
-                        <div class="branch-card__icon">
-                            <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.1-7-11a7 7 0 1 1 14 0c0 5.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+    <section class="section" aria-labelledby="branches-title">
+        <div class="container">
+            <h2 id="branches-title" class="sr-only">Listado de sucursales</h2>
+
+            <div class="store-grid">
+                @foreach ($sucursales as $sucursal)
+                    <article class="store-card">
+                        <div class="store-card__top">
+                            <span class="store-card__index" aria-hidden="true">0{{ $loop->iteration }}</span>
+                            <span class="store-card__status"><span aria-hidden="true"></span> Retiro disponible</span>
                         </div>
 
-                        <h3 class="branch-card__name">{{ $store->name }}</h3>
-                        <p class="branch-card__address">{{ $store->address }}</p>
+                        <h3 class="store-card__name">{{ $sucursal->nombre }}</h3>
+                        <p class="store-card__address">{{ $sucursal->direccion }}</p>
 
-                        <div>
-                            <p class="branch-card__zones-title">Delivery disponible en</p>
-                            <div class="branch-card__zones">
-                                @foreach ($store->zones as $zone)
-                                    <span class="branch-card__zone">{{ $zone }}</span>
+                        <div class="store-card__zones">
+                            <p class="store-card__label">Delivery en</p>
+                            <div class="tag-row">
+                                @foreach ($sucursal->zonas as $zona)
+                                    <span class="tag">{{ $zona }}</span>
                                 @endforeach
                             </div>
                         </div>
 
-                        <div class="branch-card__actions">
-                            <a @class(['btn', 'btn--primary', 'btn--small', 'btn--compact', 'btn--grow']) href="https://wa.me/{{ $store->whatsapp }}" target="_blank" rel="noopener">
-                                <svg class="icon--xs" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.2-4.6A9 9 0 1 1 21 12z"/></svg>
+                        <div class="store-card__actions">
+                            <a class="btn btn--lime btn--small btn--grow" href="https://wa.me/{{ $sucursal->whatsapp }}" target="_blank" rel="noopener">
                                 Pedir delivery
                             </a>
-                            <a @class(['btn', 'btn--outline', 'btn--small', 'btn--compact']) href="{{ $store->mapUrl }}" target="_blank" rel="noopener">
+                            <a class="btn btn--outline btn--small" href="{{ $sucursal->mapaUrl }}" target="_blank" rel="noopener">
                                 Ubícanos
                             </a>
                         </div>
                     </article>
                 @endforeach
             </div>
-        </section>
-    </div>
+
+            <div class="store-notes">
+                <article class="store-note">
+                    <p class="store-note__index" aria-hidden="true">01</p>
+                    <h3>Retiro sin costo</h3>
+                    <p>Compra en línea y recoge en la sucursal que prefieras. Te avisamos cuando esté listo.</p>
+                </article>
+                <article class="store-note">
+                    <p class="store-note__index" aria-hidden="true">02</p>
+                    <h3>Delivery por zona</h3>
+                    <p>Coordina por WhatsApp con la sucursal más cercana. El costo se confirma según tu dirección.</p>
+                </article>
+                <article class="store-note">
+                    <p class="store-note__index" aria-hidden="true">03</p>
+                    <h3>Prueba antes de llevar</h3>
+                    <p>Puedes revisar el equipo en tienda. Si algo no te convence, no lo llevas.</p>
+                </article>
+            </div>
+        </div>
+    </section>
 </x-storefront.layout>

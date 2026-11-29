@@ -19,24 +19,24 @@ new #[Layout('components.layouts.auth')] class extends Component {
      */
     public function register(): void
     {
-        $validated = $this->validate([
+        $datosValidados = $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $validated['password'] = Hash::make($validated['password']);
+        $datosValidados['password'] = Hash::make($datosValidados['password']);
 
-        event(new Registered(($user = User::create($validated))));
+        event(new Registered(($usuario = User::create($datosValidados))));
 
-        Auth::login($user);
+        Auth::login($usuario);
 
-        $this->redirect(route('home', absolute: false), navigate: true);
+        $this->redirect(route('home'), navigate: true);
     }
 }; ?>
 
 <div class="stack">
-    <x-auth-header title="Create an account" description="Enter your details below to create your account" />
+    <x-auth-header titulo="Crea tu cuenta" descripcion="Completa tus datos para empezar a comprar" />
 
     <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />
@@ -44,12 +44,12 @@ new #[Layout('components.layouts.auth')] class extends Component {
     <form wire:submit="register" class="stack">
         <!-- Name -->
         <div class="field">
-            <flux:input wire:model="name" id="name" label="{{ __('Name') }}" type="text" name="name" required autofocus autocomplete="name" placeholder="Full name" />
+            <flux:input wire:model="name" id="name" label="Nombre" type="text" name="name" required autofocus autocomplete="name" placeholder="Nombre completo" />
         </div>
 
         <!-- Email Address -->
         <div class="field">
-            <flux:input wire:model="email" id="email" label="{{ __('Email address') }}" type="email" name="email" required autocomplete="email" placeholder="email@example.com" />
+            <flux:input wire:model="email" id="email" label="Correo electrónico" type="email" name="email" required autocomplete="email" placeholder="email@example.com" />
         </div>
 
         <!-- Password -->
@@ -57,12 +57,12 @@ new #[Layout('components.layouts.auth')] class extends Component {
             <flux:input
                 wire:model="password"
                 id="password"
-                label="{{ __('Password') }}"
+                label="Contraseña"
                 type="password"
                 name="password"
                 required
                 autocomplete="new-password"
-                placeholder="Password"
+                placeholder="Contraseña"
             />
         </div>
 
@@ -71,24 +71,24 @@ new #[Layout('components.layouts.auth')] class extends Component {
             <flux:input
                 wire:model="password_confirmation"
                 id="password_confirmation"
-                label="{{ __('Confirm password') }}"
+                label="Confirmar contraseña"
                 type="password"
                 name="password_confirmation"
                 required
                 autocomplete="new-password"
-                placeholder="Confirm password"
+                placeholder="Confirma tu contraseña"
             />
         </div>
 
         <div class="form-actions">
             <flux:button type="submit" variant="primary" class="w-full">
-                {{ __('Create account') }}
+                Crear cuenta
             </flux:button>
         </div>
     </form>
 
     <div class="text-center text-sm text-muted">
-        Already have an account?
-        <x-text-link href="{{ route('login') }}">Log in</x-text-link>
+        ¿Ya tienes cuenta?
+        <x-text-link href="{{ route('login') }}">Inicia sesión</x-text-link>
     </div>
 </div>

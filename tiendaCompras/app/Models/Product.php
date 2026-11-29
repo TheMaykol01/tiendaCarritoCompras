@@ -45,12 +45,12 @@ class Product extends Model
     /**
      * Scope a query to only include products available to customers.
      *
-     * @param  Builder  $query
+     * @param  Builder  $consulta
      * @return Builder
      */
-    public function scopeActive($query)
+    public function scopeActive($consulta)
     {
-        return $query->where('is_active', true);
+        return $consulta->where('is_active', true);
     }
 
     /**

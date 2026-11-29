@@ -7,15 +7,15 @@ use App\Models\Product;
 use App\Models\User;
 
 it('lists every product for authenticated users', function (): void {
-    $user = User::factory()->administrator()->create();
-    $product = Product::factory()->create(['name' => 'Laptop Aura Pro']);
-    $product->batches()->create(['quantity' => 12]);
+    $usuario = User::factory()->administrator()->create();
+    $producto = Product::factory()->create(['name' => 'Laptop Aura Pro']);
+    $producto->batches()->create(['quantity' => 12]);
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->get(route('products.index'))
         ->assertOk()
-        ->assertSee($product->name)
-        ->assertSee($product->sku)
+        ->assertSee($producto->name)
+        ->assertSee($producto->sku)
         ->assertSee('12 unidad(es)')
         ->assertSee('En stock')
         ->assertSee('+ Entrada')
@@ -23,11 +23,11 @@ it('lists every product for authenticated users', function (): void {
 });
 
 it('flags a product with few units on the product list', function (): void {
-    $user = User::factory()->administrator()->create();
-    $product = Product::factory()->create();
-    $product->batches()->create(['quantity' => 3]);
+    $usuario = User::factory()->administrator()->create();
+    $producto = Product::factory()->create();
+    $producto->batches()->create(['quantity' => 3]);
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->get(route('products.index'))
         ->assertOk()
         ->assertSee('3 unidad(es)')
@@ -35,10 +35,10 @@ it('flags a product with few units on the product list', function (): void {
 });
 
 it('flags a product without units on the product list', function (): void {
-    $user = User::factory()->administrator()->create();
-    $product = Product::factory()->create();
+    $usuario = User::factory()->administrator()->create();
+    $producto = Product::factory()->create();
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->get(route('products.index'))
         ->assertOk()
         ->assertSee('0 unidad(es)')
@@ -50,13 +50,13 @@ it('redirects guests to the login page', function (): void {
 });
 
 it('blocks non administrators from the admin screens', function (): void {
-    $user = User::factory()->create();
+    $usuario = User::factory()->create();
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->get(route('products.index'))
         ->assertForbidden();
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->get(route('inventory.index'))
         ->assertForbidden();
 });
@@ -68,14 +68,14 @@ it('lets administrators open the admin screens', function (): void {
 });
 
 it('creates a product linked to its category with a generated slug', function (): void {
-    $user = User::factory()->administrator()->create();
-    $category = Category::factory()->create(['name' => 'Computación', 'slug' => 'computacion']);
+    $usuario = User::factory()->administrator()->create();
+    $categoria = Category::factory()->create(['name' => 'Computación', 'slug' => 'computacion']);
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->post(route('products.store'), [
             'name' => 'Monitor Gamer 27"',
-            'sku' => 'AZUL-MON-009',
-            'category_id' => $category->id,
+            'sku' => 'CTM-MON-009',
+            'category_id' => $categoria->id,
             'price' => '349.50',
             'initial_quantity' => 12,
             'description' => 'Panel IPS de 165 Hz.',
@@ -83,79 +83,79 @@ it('creates a product linked to its category with a generated slug', function ()
         ])
         ->assertRedirect(route('products.index'));
 
-    $product = Product::query()->where('sku', 'AZUL-MON-009')->firstOrFail();
+    $producto = Product::query()->where('sku', 'CTM-MON-009')->firstOrFail();
 
-    expect($product->slug)->toBe('monitor-gamer-27')
-        ->and($product->category_id)->toBe($category->id)
-        ->and($product->category->name)->toBe('Computación')
-        ->and($product->is_active)->toBeTrue()
-        ->and((int) $product->batches()->sum('quantity'))->toBe(12);
+    expect($producto->slug)->toBe('monitor-gamer-27')
+        ->and($producto->category_id)->toBe($categoria->id)
+        ->and($producto->category->name)->toBe('Computación')
+        ->and($producto->is_active)->toBeTrue()
+        ->and((int) $producto->batches()->sum('quantity'))->toBe(12);
 });
 
 it('rejects a negative amount of units', function (): void {
-    $user = User::factory()->administrator()->create();
-    $category = Category::factory()->create();
+    $usuario = User::factory()->administrator()->create();
+    $categoria = Category::factory()->create();
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->from(route('products.create'))
         ->post(route('products.store'), [
             'name' => 'Mouse Gamer',
-            'sku' => 'AZUL-MOU-010',
-            'category_id' => $category->id,
+            'sku' => 'CTM-MOU-010',
+            'category_id' => $categoria->id,
             'price' => '49.90',
             'initial_quantity' => -5,
         ])
         ->assertSessionHasErrors('initial_quantity');
 
-    expect(Product::query()->where('sku', 'AZUL-MOU-010')->exists())->toBeFalse();
+    expect(Product::query()->where('sku', 'CTM-MOU-010')->exists())->toBeFalse();
 });
 
 it('rejects a duplicate sku', function (): void {
-    $user = User::factory()->administrator()->create();
-    Product::factory()->create(['sku' => 'AZUL-DUP-001']);
+    $usuario = User::factory()->administrator()->create();
+    Product::factory()->create(['sku' => 'CTM-DUP-001']);
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->from(route('products.create'))
         ->post(route('products.store'), [
             'name' => 'Producto duplicado',
-            'sku' => 'AZUL-DUP-001',
+            'sku' => 'CTM-DUP-001',
             'category_id' => Category::factory()->create()->id,
             'price' => '10.00',
             'initial_quantity' => 1,
         ])
         ->assertSessionHasErrors('sku');
 
-    expect(Product::query()->where('sku', 'AZUL-DUP-001')->count())->toBe(1);
+    expect(Product::query()->where('sku', 'CTM-DUP-001')->count())->toBe(1);
 });
 
 it('updates an existing product', function (): void {
-    $user = User::factory()->administrator()->create();
-    $product = Product::factory()->create(['name' => 'Nombre viejo']);
+    $usuario = User::factory()->administrator()->create();
+    $producto = Product::factory()->create(['name' => 'Nombre viejo']);
 
-    $this->actingAs($user)
-        ->put(route('products.update', $product), [
+    $this->actingAs($usuario)
+        ->put(route('products.update', $producto), [
             'name' => 'Nombre nuevo',
-            'sku' => $product->sku,
-            'category_id' => $product->category_id,
+            'sku' => $producto->sku,
+            'category_id' => $producto->category_id,
             'price' => '99.99',
             'is_active' => '1',
         ])
         ->assertRedirect(route('products.index'));
 
-    expect($product->fresh())
+    expect($producto->fresh())
         ->name->toBe('Nombre nuevo')
         ->price->toBe('99.99');
 });
 
 it('deletes a product', function (): void {
-    $user = User::factory()->administrator()->create();
-    $product = Product::factory()->create();
+    $usuario = User::factory()->administrator()->create();
+    $producto = Product::factory()->create();
 
-    $this->actingAs($user)
-        ->delete(route('products.destroy', $product))
+    $this->actingAs($usuario)
+        ->delete(route('products.destroy', $producto))
         ->assertRedirect(route('products.index'));
 
-    expect(Product::find($product->id))->toBeNull();
+    expect(Product::find($producto->id))->toBeNull();
 });
 
 it('shows only active products in the public storefront', function (): void {
@@ -169,8 +169,8 @@ it('shows only active products in the public storefront', function (): void {
 });
 
 it('derives storefront availability from the product batches', function (): void {
-    $inStock = Product::factory()->create(['name' => 'Con existencias']);
-    $inStock->batches()->create(['quantity' => 5]);
+    $productoConExistencias = Product::factory()->create(['name' => 'Con existencias']);
+    $productoConExistencias->batches()->create(['quantity' => 5]);
 
     Product::factory()->create(['name' => 'Agotado']);
 
@@ -178,16 +178,28 @@ it('derives storefront availability from the product batches', function (): void
         ->assertOk()
         ->assertSee('Con existencias')
         ->assertSee('Agotado')
-        ->assertSee('Agregar al carrito')
+        ->assertSee('Inicia sesión para comprar')
+        ->assertDontSee('Agregar al carrito')
         ->assertSee('Sin inventario');
 });
 
-it('shows how many units are available in the public storefront', function (): void {
-    $pair = Product::factory()->create();
-    $pair->batches()->create(['quantity' => 1]);
+it('shows the add-to-cart button to authenticated customers', function (): void {
+    $producto = Product::factory()->create(['name' => 'Con existencias']);
+    $producto->batches()->create(['quantity' => 5]);
 
-    $bulk = Product::factory()->create();
-    $bulk->batches()->create(['quantity' => 12]);
+    $this->actingAs(User::factory()->create())
+        ->get(route('catalog'))
+        ->assertOk()
+        ->assertSee('Agregar al carrito')
+        ->assertDontSee('Inicia sesión para comprar');
+});
+
+it('shows how many units are available in the public storefront', function (): void {
+    $productoUnico = Product::factory()->create();
+    $productoUnico->batches()->create(['quantity' => 1]);
+
+    $productoMultiple = Product::factory()->create();
+    $productoMultiple->batches()->create(['quantity' => 12]);
 
     Product::factory()->create();
 
@@ -199,31 +211,31 @@ it('shows how many units are available in the public storefront', function (): v
 });
 
 it('adds units from the product card and records the movement', function (): void {
-    $user = User::factory()->administrator()->create();
-    $product = Product::factory()->create();
+    $usuario = User::factory()->administrator()->create();
+    $producto = Product::factory()->create();
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->from(route('products.index'))
-        ->post(route('products.stock', $product), ['type' => 'in', 'quantity' => 6])
+        ->post(route('products.stock', $producto), ['type' => 'in', 'quantity' => 6])
         ->assertRedirect(route('products.index'));
 
-    expect((int) $product->batches()->sum('quantity'))->toBe(6);
+    expect((int) $producto->batches()->sum('quantity'))->toBe(6);
 
-    $log = InventoryLog::firstOrFail();
-    expect($log->type)->toBe(MovementType::In)
-        ->and($log->quantity)->toBe(6);
+    $registro = InventoryLog::firstOrFail();
+    expect($registro->type)->toBe(MovementType::In)
+        ->and($registro->quantity)->toBe(6);
 });
 
 it('refuses to remove more units than the product has', function (): void {
-    $user = User::factory()->administrator()->create();
-    $product = Product::factory()->create();
-    $product->batches()->create(['quantity' => 2]);
+    $usuario = User::factory()->administrator()->create();
+    $producto = Product::factory()->create();
+    $producto->batches()->create(['quantity' => 2]);
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->from(route('products.index'))
-        ->post(route('products.stock', $product), ['type' => 'out', 'quantity' => 9])
+        ->post(route('products.stock', $producto), ['type' => 'out', 'quantity' => 9])
         ->assertSessionHasErrors('quantity');
 
-    expect((int) $product->batches()->sum('quantity'))->toBe(2)
+    expect((int) $producto->batches()->sum('quantity'))->toBe(2)
         ->and(InventoryLog::count())->toBe(0);
 });

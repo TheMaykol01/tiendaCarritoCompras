@@ -8,9 +8,9 @@
 
         <div class="card card__body">
             <x-forms.product-form
-                :action="route('products.store')"
-                :categories="$categories"
-                submit-label="Agregar al catálogo"
+                :accion="route('products.store')"
+                :categorias="$categorias"
+                texto-boton="Agregar al catálogo"
             />
         </div>
     </div>

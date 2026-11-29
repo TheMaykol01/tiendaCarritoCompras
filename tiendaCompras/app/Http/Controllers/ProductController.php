@@ -20,7 +20,7 @@ class ProductController extends Controller
     public function index(): View
     {
         return view('pages.products.index', [
-            'products' => Product::query()
+            'productos' => Product::query()
                 ->with('category')
                 ->withSum('batches as available_stock', 'quantity')
                 ->latest()
@@ -34,23 +34,23 @@ class ProductController extends Controller
     public function create(): View
     {
         return view('pages.products.create', [
-            'categories' => Category::query()->orderBy('name')->get(),
+            'categorias' => Category::query()->orderBy('name')->get(),
         ]);
     }
 
     /**
      * Store a newly created product and its initial stock.
      */
-    public function store(RegisterStockMovement $movement, ProductRequest $request): RedirectResponse
+    public function store(RegisterStockMovement $movimiento, ProductRequest $peticion): RedirectResponse
     {
-        $product = DB::transaction(function () use ($movement, $request): Product {
-            $product = Product::create($this->withGeneratedFields($request));
+        $producto = DB::transaction(function () use ($movimiento, $peticion): Product {
+            $producto = Product::create($this->withGeneratedFields($peticion));
 
-            if (($quantity = $request->integer('initial_quantity')) > 0) {
-                $movement($product->stockBatch(), MovementType::In, $quantity, $request->user());
+            if (($cantidad = $peticion->integer('initial_quantity')) > 0) {
+                $movimiento($producto->stockBatch(), MovementType::In, $cantidad, $peticion->user());
             }
 
-            return $product;
+            return $producto;
         });
 
         return redirect()
@@ -61,20 +61,20 @@ class ProductController extends Controller
     /**
      * Show the form for editing the given product.
      */
-    public function edit(Product $product): View
+    public function edit(Product $producto): View
     {
         return view('pages.products.edit', [
-            'product' => $product->loadSum('batches as available_stock', 'quantity'),
-            'categories' => Category::query()->orderBy('name')->get(),
+            'producto' => $producto->loadSum('batches as available_stock', 'quantity'),
+            'categorias' => Category::query()->orderBy('name')->get(),
         ]);
     }
 
     /**
      * Update the given product.
      */
-    public function update(ProductRequest $request, Product $product): RedirectResponse
+    public function update(ProductRequest $peticion, Product $producto): RedirectResponse
     {
-        $product->update($this->withGeneratedFields($request));
+        $producto->update($this->withGeneratedFields($peticion));
 
         return redirect()
             ->route('products.index')
@@ -84,9 +84,9 @@ class ProductController extends Controller
     /**
      * Remove the given product.
      */
-    public function destroy(Product $product): RedirectResponse
+    public function destroy(Product $producto): RedirectResponse
     {
-        $product->delete();
+        $producto->delete();
 
         return redirect()
             ->route('products.index')
@@ -98,28 +98,28 @@ class ProductController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function withGeneratedFields(ProductRequest $request): array
+    private function withGeneratedFields(ProductRequest $peticion): array
     {
-        $attributes = $request->validated();
-        unset($attributes['initial_quantity']);
+        $atributos = $peticion->validated();
+        unset($atributos['initial_quantity']);
 
-        return array_merge($attributes, [
-            'slug' => $this->uniqueSlug($request->string('name')),
+        return array_merge($atributos, [
+            'slug' => $this->uniqueSlug($peticion->string('name')),
         ]);
     }
 
     /**
      * Build a slug that is not already taken by another product.
      */
-    private function uniqueSlug(string $name): string
+    private function uniqueSlug(string $nombre): string
     {
-        $base = Str::slug($name);
+        $base = Str::slug($nombre);
         $slug = $base;
-        $suffix = 2;
+        $sufijo = 2;
 
         while (Product::where('slug', $slug)->exists()) {
-            $slug = "{$base}-{$suffix}";
-            $suffix++;
+            $slug = "{$base}-{$sufijo}";
+            $sufijo++;
         }
 
         return $slug;

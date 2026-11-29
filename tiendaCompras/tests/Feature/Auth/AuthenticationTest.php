@@ -4,31 +4,31 @@ use App\Models\User;
 use Livewire\Volt\Volt as LivewireVolt;
 
 test('login screen can be rendered', function () {
-    $response = $this->get('/login');
+    $respuesta = $this->get('/login');
 
-    $response->assertStatus(200);
+    $respuesta->assertStatus(200);
 });
 
 test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+    $usuario = User::factory()->create();
 
-    $response = LivewireVolt::test('auth.login')
-        ->set('email', $user->email)
+    $respuesta = LivewireVolt::test('auth.login')
+        ->set('email', $usuario->email)
         ->set('password', 'password')
         ->call('login');
 
-    $response
+    $respuesta
         ->assertHasNoErrors()
-        ->assertRedirect(route('home', absolute: false));
+        ->assertRedirect(route('home'));
 
     $this->assertAuthenticated();
 });
 
 test('users can not authenticate with invalid password', function () {
-    $user = User::factory()->create();
+    $usuario = User::factory()->create();
 
     $this->post('/login', [
-        'email' => $user->email,
+        'email' => $usuario->email,
         'password' => 'wrong-password',
     ]);
 
@@ -36,10 +36,22 @@ test('users can not authenticate with invalid password', function () {
 });
 
 test('users can logout', function () {
-    $user = User::factory()->create();
+    $usuario = User::factory()->create();
 
-    $response = $this->actingAs($user)->post('/logout');
+    $respuesta = $this->actingAs($usuario)->post('/logout');
 
     $this->assertGuest();
-    $response->assertRedirect('/');
+    $respuesta->assertRedirect('/');
+});
+
+test('authenticated customers are redirected home from the login screen', function () {
+    $this->actingAs(User::factory()->create())
+        ->get('/login')
+        ->assertRedirect(route('home'));
+});
+
+test('authenticated administrators are redirected to the dashboard from the login screen', function () {
+    $this->actingAs(User::factory()->administrator()->create())
+        ->get('/login')
+        ->assertRedirect(route('dashboard'));
 });

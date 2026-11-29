@@ -1,15 +1,15 @@
 @props([
-    'action',
-    'method' => 'POST',
-    'product' => null,
-    'categories' => [],
-    'submitLabel' => 'Guardar',
+    'accion',
+    'metodo' => 'POST',
+    'producto' => null,
+    'categorias' => [],
+    'textoBoton' => 'Guardar',
 ])
 
-<form method="POST" action="{{ $action }}" class="stack">
+<form method="POST" action="{{ $accion }}" class="stack">
     @csrf
-    @if ($method !== 'POST')
-        @method($method)
+    @if ($metodo !== 'POST')
+        @method($metodo)
     @endif
 
     <div class="stack--tight">
@@ -21,7 +21,7 @@
             <input
                 type="text"
                 name="name"
-                value="{{ old('name', $product?->name) }}"
+                value="{{ old('name', $producto?->name) }}"
                 required
                 maxlength="255"
                 placeholder="Laptop Aura Pro 14"
@@ -40,10 +40,10 @@
                 <input
                     type="text"
                     name="sku"
-                    value="{{ old('sku', $product?->sku) }}"
+                    value="{{ old('sku', $producto?->sku) }}"
                     required
                     maxlength="255"
-                    placeholder="AZUL-LAP-001"
+                    placeholder="CTM-LAP-001"
                     class="field__control"
                 />
             </label>
@@ -56,10 +56,10 @@
             <label class="field">
                 <span class="field__label">Categoría</span>
                 <select name="category_id" required class="field__control">
-                    <option value="" disabled @selected(! old('category_id', $product?->category_id))>Elegir categoría…</option>
-                    @foreach ($categories as $category)
-                        <option value="{{ $category->id }}" @selected(old('category_id', $product?->category_id) == $category->id)>
-                            {{ $category->name }}
+                    <option value="" disabled @selected(! old('category_id', $producto?->category_id))>Elegir categoría…</option>
+                    @foreach ($categorias as $categoria)
+                        <option value="{{ $categoria->id }}" @selected(old('category_id', $producto?->category_id) == $categoria->id)>
+                            {{ $categoria->name }}
                         </option>
                     @endforeach
                 </select>
@@ -75,7 +75,7 @@
                 <input
                     type="number"
                     name="price"
-                    value="{{ old('price', $product?->price) }}"
+                    value="{{ old('price', $producto?->price) }}"
                     required
                     step="0.01"
                     min="0"
@@ -86,7 +86,7 @@
         </div>
     </div>
 
-    @if ($product === null)
+    @if ($producto === null)
         <div class="stack--tight">
             @error('initial_quantity')
                 <p class="text-danger text-sm">{{ $message }}</p>
@@ -109,7 +109,7 @@
     @else
         <div class="stack--tight">
             <span class="field__label">Unidades disponibles</span>
-            <p class="text-strong">{{ (int) ($product->available_stock ?? 0) }} unidad(es)</p>
+            <p class="text-strong">{{ (int) ($producto->available_stock ?? 0) }} unidad(es)</p>
             <span class="text-xs text-muted">
                 El inventario se ajusta desde la ficha del producto o en
                 <a href="{{ route('batches.index') }}" class="link link--tight">Inventario</a>.
@@ -125,17 +125,17 @@
             maxlength="1000"
             placeholder="Opcional: detalles del producto"
             class="field__control"
-        >{{ old('description', $product?->description) }}</textarea>
+        >{{ old('description', $producto?->description) }}</textarea>
     </label>
 
     <label class="fieldset__option">
         <input type="hidden" name="is_active" value="0" />
-        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $product?->is_active ?? true)) class="mt-1" />
+        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $producto?->is_active ?? true)) class="mt-1" />
         <span class="text-sm text-body">Visible en la tienda pública</span>
     </label>
 
     <div class="form-actions">
         <a href="{{ route('products.index') }}" class="button button--outline">Cancelar</a>
-        <button type="submit" class="button button--primary">{{ $submitLabel }}</button>
+        <button type="submit" class="button button--primary">{{ $textoBoton }}</button>
     </div>
 </form>

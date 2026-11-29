@@ -19,33 +19,33 @@ final class RegisterStockMovement
      *
      * @throws InsufficientStock When the movement would take more units than the batch holds.
      */
-    public function __invoke(Batch $batch, MovementType $type, int $quantity, ?User $actor = null): void
+    public function __invoke(Batch $lote, MovementType $tipo, int $cantidad, ?User $usuario = null): void
     {
-        DB::transaction(function () use ($batch, $type, $quantity, $actor): void {
-            if ($type === MovementType::In) {
-                $delta = $quantity;
+        DB::transaction(function () use ($lote, $tipo, $cantidad, $usuario): void {
+            if ($tipo === MovementType::In) {
+                $incremento = $cantidad;
             } else {
-                $delta = -$quantity;
+                $incremento = -$cantidad;
             }
 
-            $affected = Batch::query()
-                ->whereKey($batch->getKey())
+            $filasAfectadas = Batch::query()
+                ->whereKey($lote->getKey())
                 ->when(
-                    $type === MovementType::Out,
-                    fn (Builder $query): Builder => $query->where('quantity', '>=', $quantity),
+                    $tipo === MovementType::Out,
+                    fn (Builder $consulta): Builder => $consulta->where('quantity', '>=', $cantidad),
                 )
-                ->increment('quantity', $delta);
+                ->increment('quantity', $incremento);
 
-            if ($affected === 0) {
-                throw new InsufficientStock($batch, $quantity);
+            if ($filasAfectadas === 0) {
+                throw new InsufficientStock($lote, $cantidad);
             }
 
-            $batch->setAttribute('quantity', $batch->quantity + $delta);
+            $lote->setAttribute('quantity', $lote->quantity + $incremento);
 
-            $batch->logs()->create([
-                'type' => $type,
-                'quantity' => $quantity,
-                'user_id' => $actor?->id,
+            $lote->logs()->create([
+                'type' => $tipo,
+                'quantity' => $cantidad,
+                'user_id' => $usuario?->id,
             ]);
         });
     }

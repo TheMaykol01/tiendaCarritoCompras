@@ -7,12 +7,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Auth;
 
 /**
  * @property int $id
- * @property int|null $user_id
- * @property string|null $session_token
+ * @property int $user_id
  */
 class Cart extends Model
 {
@@ -26,7 +24,6 @@ class Cart extends Model
      */
     protected $fillable = [
         'user_id',
-        'session_token',
     ];
 
     /**
@@ -40,7 +37,7 @@ class Cart extends Model
     }
 
     /**
-     * The user that owns the cart when checking out signed in.
+     * The user that owns the cart.
      *
      * @return BelongsTo<User, Cart>
      */
@@ -50,15 +47,10 @@ class Cart extends Model
     }
 
     /**
-     * Find or create the cart of the current visitor: signed-in users keep a
-     * cart attached to their account, guests to their session.
+     * Find or create the cart of the given user.
      */
-    public static function resolve(): self
+    public static function forUser(User $usuario): self
     {
-        $user = Auth::user();
-
-        return $user === null
-            ? static::query()->firstOrCreate(['session_token' => (string) session()->getId()])
-            : static::query()->firstOrCreate(['user_id' => $user->id]);
+        return static::query()->firstOrCreate(['user_id' => $usuario->id]);
     }
 }

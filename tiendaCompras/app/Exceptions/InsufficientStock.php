@@ -14,9 +14,9 @@ final class InsufficientStock extends RuntimeException
      * Create the exception for the given batch and requested amount.
      */
     public function __construct(
-        public readonly Batch $batch,
-        public readonly int $requestedQuantity,
+        public readonly Batch $lote,
+        public readonly int $cantidadSolicitada,
     ) {
-        parent::__construct("El lote {$this->batch->batch_number} solo tiene {$this->batch->quantity} unidades.");
+        parent::__construct("El lote {$this->lote->batch_number} solo tiene {$this->lote->quantity} unidades.");
     }
 }

@@ -11,47 +11,47 @@
         @endif
 
         <div class="form-actions form-actions--between">
-            <p class="text-sm text-muted">{{ $batches->total() }} lote(s) registrado(s)</p>
+            <p class="text-sm text-muted">{{ $lotes->total() }} lote(s) registrado(s)</p>
             <div class="form-actions">
                 <a href="{{ route('inventory.index') }}" class="button button--outline">Escanear</a>
                 <a href="{{ route('batches.create') }}" class="button button--primary">Registrar lote</a>
             </div>
         </div>
 
-        @if ($batches->isEmpty())
+        @if ($lotes->isEmpty())
             <div class="card text-center text-sm text-muted">
                 Aún no hay lotes en el inventario.
             </div>
         @else
             <div class="settings-grid">
-                @foreach ($batches as $batch)
+                @foreach ($lotes as $lote)
                     <article class="card card__body stack--tight">
                         <div class="form-actions form-actions--between">
-                            <h2 class="text-strong">{{ $batch->product->name }}</h2>
-                            <span class="text-xs text-muted">{{ $batch->batch_number }}</span>
+                            <h2 class="text-strong">{{ $lote->product->name }}</h2>
+                            <span class="text-xs text-muted">{{ $lote->batch_number }}</span>
                         </div>
 
                         <img
                             class="barcode-image"
-                            src="{{ route('batches.barcode', $batch) }}"
-                            alt="Código de barras {{ $batch->barcode }}"
+                            src="{{ route('batches.barcode', $lote) }}"
+                            alt="Código de barras {{ $lote->barcode }}"
                         />
 
-                        <p class="text-xs text-muted text-nowrap">{{ $batch->barcode }}</p>
+                        <p class="text-xs text-muted text-nowrap">{{ $lote->barcode }}</p>
 
                         <p class="text-sm text-body">
-                            Inventario: <span class="text-strong">{{ $batch->quantity }}</span> unidad(es)
+                            Inventario: <span class="text-strong">{{ $lote->quantity }}</span> unidad(es)
                         </p>
 
-                        @if ($batch->expiry_date)
+                        @if ($lote->expiry_date)
                             <p class="text-xs text-muted">
-                                Vence: {{ $batch->expiry_date->format('d/m/Y') }}
+                                Vence: {{ $lote->expiry_date->format('d/m/Y') }}
                             </p>
                         @endif
 
                         <div class="form-actions form-actions--start">
-                            <form method="POST" action="{{ route('batches.destroy', $batch) }}"
-                                  onsubmit="return confirm('¿Eliminar el lote {{ $batch->batch_number }}?');">
+                            <form method="POST" action="{{ route('batches.destroy', $lote) }}"
+                                  onsubmit="return confirm('¿Eliminar el lote {{ $lote->batch_number }}?');">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="button button--danger button--compact">Eliminar</button>
@@ -61,7 +61,7 @@
                 @endforeach
             </div>
 
-            <div>{{ $batches->links() }}</div>
+            <div>{{ $lotes->links() }}</div>
         @endif
     </div>
 </x-layouts.app>

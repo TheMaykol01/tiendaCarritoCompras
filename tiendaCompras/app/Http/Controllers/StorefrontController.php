@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Catalog\Catalog;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -10,11 +11,36 @@ use Illuminate\Http\Request;
 class StorefrontController extends Controller
 {
     /**
-     * Show the store landing page.
+     * Show the store landing page with the live catalog summary.
      */
     public function home(): View
     {
-        return view('pages.storefront.home');
+        $productos = Product::query()
+            ->active()
+            ->with('category')
+            ->withSum('batches as available_stock', 'quantity')
+            ->orderByDesc('available_stock')
+            ->orderBy('name')
+            ->get();
+
+        $sucursales = Catalog::stores();
+
+        $categorias = $productos
+            ->groupBy(fn (Product $producto): int => $producto->category_id)
+            ->map(fn ($grupo): array => [
+                'categoria' => $grupo->first()->category,
+                'cantidad' => $grupo->count(),
+            ])
+            ->sortBy(fn (array $grupoCategoria): string => $grupoCategoria['categoria']->name)
+            ->values();
+
+        return view('pages.storefront.home', [
+            'destacados' => $productos->take(3),
+            'categorias' => $categorias,
+            'cantidadProductos' => $productos->count(),
+            'cantidadSucursales' => count($sucursales),
+            'sucursales' => $sucursales,
+        ]);
     }
 
     /**
@@ -22,7 +48,7 @@ class StorefrontController extends Controller
      */
     public function products(): View
     {
-        $products = Product::query()
+        $productos = Product::query()
             ->active()
             ->with('category')
             ->withSum('batches as available_stock', 'quantity')
@@ -30,8 +56,8 @@ class StorefrontController extends Controller
             ->get();
 
         return view('pages.storefront.products', [
-            'products' => $products,
-            'categories' => $products
+            'productos' => $productos,
+            'categorias' => $productos
                 ->pluck('category')
                 ->unique('id')
                 ->sortBy('name')
@@ -45,7 +71,7 @@ class StorefrontController extends Controller
     public function stores(): View
     {
         return view('pages.storefront.stores', [
-            'stores' => Catalog::stores(),
+            'sucursales' => Catalog::stores(),
         ]);
     }
 
@@ -54,7 +80,12 @@ class StorefrontController extends Controller
      */
     public function about(): View
     {
-        return view('pages.storefront.about');
+        $sucursales = Catalog::stores();
+
+        return view('pages.storefront.about', [
+            'cantidadProductos' => Product::query()->active()->count(),
+            'cantidadSucursales' => count($sucursales),
+        ]);
     }
 
     /**
@@ -68,16 +99,16 @@ class StorefrontController extends Controller
     /**
      * Store a contact message.
      */
-    public function storeContact(Request $request): RedirectResponse
+    public function storeContact(Request $peticion): RedirectResponse
     {
-        $validated = $request->validate([
+        $datosValidados = $peticion->validate([
             'nombre' => ['required', 'string', 'max:255'],
             'correo' => ['required', 'email', 'max:255'],
             'mensaje' => ['required', 'string', 'max:2000'],
         ]);
 
         // El envío real de correo se conectará aquí con el servicio de notifications.
-        logger()->info('Mensaje de contacto recibido', $validated);
+        logger()->info('Mensaje de contacto recibido', $datosValidados);
 
         return back()->with('status', 'Recibimos tu mensaje. Te respondemos el mismo día hábil.');
     }

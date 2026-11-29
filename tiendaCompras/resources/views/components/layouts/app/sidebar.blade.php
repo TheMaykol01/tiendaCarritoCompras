@@ -1,74 +1,74 @@
 
 @php
-    $isAdmin = false;
+    $esAdministrador = false;
     if (auth()->user() && auth()->user()->is_admin) {
-        $isAdmin = true;
+        $esAdministrador = true;
     }
 
-    $platformHeading = 'Tienda';
-    $platformItems = [
+    $tituloPlataforma = 'Tienda';
+    $elementosPlataforma = [
         [
-            'icon' => 'shopping-bag',
-            'name' => 'tienda',
-            'route' => route('home'),
-            'current' => request()->routeIs('home'),
-            'url' => route('home'),
+            'icono' => 'shopping-bag',
+            'nombre' => 'Tienda',
+            'ruta' => route('home'),
+            'actual' => request()->routeIs('home'),
+            'enlace' => route('home'),
         ],
     ];
-    $brandRoute = route('home');
+    $rutaMarca = route('home');
 
-    if ($isAdmin) {
-        $platformHeading = 'Platform';
-        $platformItems = [
+    if ($esAdministrador) {
+        $tituloPlataforma = 'Plataforma';
+        $elementosPlataforma = [
             [
-                'icon' => 'home',
-                'name' => 'dashboard',
-                'route' => route('dashboard'),
-                'current' => request()->routeIs('dashboard'),
-                'url' => route('dashboard'),
+                'icono' => 'home',
+                'nombre' => 'Panel',
+                'ruta' => route('dashboard'),
+                'actual' => request()->routeIs('dashboard'),
+                'enlace' => route('dashboard'),
             ],
             [
-                'icon' => 'folder-git-2',
-                'name' => 'products',
-                'route' => route('products.index'),
-                'current' => request()->routeIs('products.*'),
-                'url' => route('products.index'),
+                'icono' => 'folder-git-2',
+                'nombre' => 'Productos',
+                'ruta' => route('products.index'),
+                'actual' => request()->routeIs('products.*'),
+                'enlace' => route('products.index'),
             ],
             [
-                'icon' => 'layout-grid',
-                'name' => 'categories',
-                'route' => route('categories.index'),
-                'current' => request()->routeIs('categories.*'),
-                'url' => route('categories.index'),
+                'icono' => 'layout-grid',
+                'nombre' => 'Categorías',
+                'ruta' => route('categories.index'),
+                'actual' => request()->routeIs('categories.*'),
+                'enlace' => route('categories.index'),
             ],
             [
-                'icon' => 'archive-box',
-                'name' => 'batches',
-                'route' => route('batches.index'),
-                'current' => request()->routeIs('batches.*'),
-                'url' => route('batches.index'),
+                'icono' => 'archive-box',
+                'nombre' => 'Lotes',
+                'ruta' => route('batches.index'),
+                'actual' => request()->routeIs('batches.*'),
+                'enlace' => route('batches.index'),
             ],
             [
-                'icon' => 'qr-code',
-                'name' => 'inventory',
-                'route' => route('inventory.index'),
-                'current' => request()->routeIs('inventory.*'),
-                'url' => route('inventory.index'),
+                'icono' => 'qr-code',
+                'nombre' => 'Inventario',
+                'ruta' => route('inventory.index'),
+                'actual' => request()->routeIs('inventory.*'),
+                'enlace' => route('inventory.index'),
             ],
         ];
-        $brandRoute = route('dashboard');
+        $rutaMarca = route('dashboard');
     }
 
-    $groups = [
-        'platform' => [
-            'heading' => $platformHeading,
-            'items' => $platformItems,
+    $grupos = [
+        'plataforma' => [
+            'titulo' => $tituloPlataforma,
+            'elementos' => $elementosPlataforma,
         ],
     ];
 @endphp
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="es" class="dark">
     <head>
         @include('partials.head')
     </head>
@@ -76,15 +76,15 @@
         <flux:sidebar sticky stashable class="border-r border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
-            <a href="{{ $brandRoute }}" class="sidebar-layout__brand" wire:navigate>
+            <a href="{{ $rutaMarca }}" class="sidebar-layout__brand" wire:navigate>
                 <x-app-logo class="sidebar-layout__logo" href="#"></x-app-logo>
             </a>
 
             <flux:navlist variant="outline">
-                @foreach ($groups as $group)
-                    <flux:navlist.group :heading="$group['heading']" class="grid">
-                        @foreach ($group['items'] as $item)
-                            <flux:navlist.item :icon="$item['icon']" :href="$item['url']" :current="$item['current']" wire:navigate>{{ $item['name'] }}</flux:navlist.item>
+                @foreach ($grupos as $grupo)
+                    <flux:navlist.group :heading="$grupo['titulo']" class="grid">
+                        @foreach ($grupo['elementos'] as $elemento)
+                            <flux:navlist.item :icon="$elemento['icono']" :href="$elemento['enlace']" :current="$elemento['actual']" wire:navigate>{{ $elemento['nombre'] }}</flux:navlist.item>
                         @endforeach
                     </flux:navlist.group>
                 @endforeach
@@ -121,7 +121,7 @@
                     <flux:menu.separator />
 
                     <flux:menu.radio.group>
-                        <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>Settings</flux:menu.item>
+                        <flux:menu.item href="{{ route('settings.profile') }}" icon="cog" wire:navigate>Ajustes</flux:menu.item>
                     </flux:menu.radio.group>
 
                     <flux:menu.separator />
@@ -129,7 +129,7 @@
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">
-                            {{ __('Log Out') }}
+                            Cerrar sesión
                         </flux:menu.item>
                     </form>
                 </flux:menu>
@@ -169,7 +169,7 @@
                     <flux:menu.separator />
 
                     <flux:menu.radio.group>
-                        <flux:menu.item href="/settings/profile" icon="cog" wire:navigate>Settings</flux:menu.item>
+                        <flux:menu.item href="{{ route('settings.profile') }}" icon="cog" wire:navigate>Ajustes</flux:menu.item>
                     </flux:menu.radio.group>
 
                     <flux:menu.separator />
@@ -177,7 +177,7 @@
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">
-                            {{ __('Log Out') }}
+                            Cerrar sesión
                         </flux:menu.item>
                     </form>
                 </flux:menu>
@@ -185,6 +185,8 @@
         </flux:header>
 
         {{ $slot }}
+
+        <x-confirmation-dialog />
 
         @stack('scripts')
         @fluxScripts

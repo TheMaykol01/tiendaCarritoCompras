@@ -18,7 +18,7 @@ class BatchController extends Controller
     public function index(): View
     {
         return view('pages.batches.index', [
-            'batches' => Batch::with('product')->latest()->paginate(12),
+            'lotes' => Batch::with('product')->latest()->paginate(12),
         ]);
     }
 
@@ -28,16 +28,16 @@ class BatchController extends Controller
     public function create(): View
     {
         return view('pages.batches.create', [
-            'products' => Product::orderBy('name')->get(),
+            'productos' => Product::orderBy('name')->get(),
         ]);
     }
 
     /**
      * Store a newly created batch.
      */
-    public function store(BatchRequest $request): RedirectResponse
+    public function store(BatchRequest $peticion): RedirectResponse
     {
-        Batch::create($request->validated());
+        Batch::create($peticion->validated());
 
         return redirect()
             ->route('batches.index')
@@ -47,11 +47,11 @@ class BatchController extends Controller
     /**
      * Render the barcode image for the given batch.
      */
-    public function barcode(Batch $batch): Response
+    public function barcode(Batch $lote): Response
     {
-        $png = DNS1D::getBarcodePNG($batch->barcode, 'C128', 2, 60, [0, 0, 0], false, [255, 255, 255]);
+        $imagenPng = DNS1D::getBarcodePNG($lote->barcode, 'C128', 2, 60, [0, 0, 0], false, [255, 255, 255]);
 
-        return response(base64_decode($png), 200, [
+        return response(base64_decode($imagenPng), 200, [
             'Content-Type' => 'image/png',
         ]);
     }
@@ -59,9 +59,9 @@ class BatchController extends Controller
     /**
      * Remove the given batch from the inventory.
      */
-    public function destroy(Batch $batch): RedirectResponse
+    public function destroy(Batch $lote): RedirectResponse
     {
-        $batch->delete();
+        $lote->delete();
 
         return redirect()
             ->route('batches.index')

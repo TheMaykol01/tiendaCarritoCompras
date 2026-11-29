@@ -39,7 +39,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
         RateLimiter::clear($this->throttleKey());
         Session::regenerate();
 
-        $this->redirectIntended(default: route('home', absolute: false), navigate: true);
+        $this->redirectIntended(default: route('home'), navigate: true);
     }
 
     /**
@@ -53,12 +53,12 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
         event(new Lockout(request()));
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        $segundos = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
             'email' => __('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
+                'seconds' => $segundos,
+                'minutes' => ceil($segundos / 60),
             ]),
         ]);
     }
@@ -73,44 +73,44 @@ new #[Layout('components.layouts.auth')] class extends Component {
 }; ?>
 
 <div class="stack">
-    <x-auth-header title="Log in to your account" description="Enter your email and password below to log in" />
+    <x-auth-header titulo="Inicia sesión en tu cuenta" descripcion="Ingresa tu correo y contraseña para continuar" />
 
     <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />
 
     <form wire:submit="login" class="stack">
         <!-- Email Address -->
-        <flux:input wire:model="email" label="{{ __('Email address') }}" type="email" name="email" required autofocus autocomplete="email" placeholder="email@example.com" />
+        <flux:input wire:model="email" label="Correo electrónico" type="email" name="email" required autofocus autocomplete="email" placeholder="email@example.com" />
 
         <!-- Password -->
         <div class="field__relative">
             <flux:input
                 wire:model="password"
-                label="{{ __('Password') }}"
+                label="Contraseña"
                 type="password"
                 name="password"
                 required
                 autocomplete="current-password"
-                placeholder="Password"
+                placeholder="Contraseña"
             />
 
             @if (Route::has('password.request'))
                 <x-text-link class="field__corner-action" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
+                    ¿Olvidaste tu contraseña?
                 </x-text-link>
             @endif
         </div>
 
         <!-- Remember Me -->
-        <flux:checkbox wire:model="remember" label="{{ __('Remember me') }}" />
+        <flux:checkbox wire:model="remember" label="Recordarme" />
 
         <div class="form-actions">
-            <flux:button variant="primary" type="submit" class="w-full">{{ __('Log in') }}</flux:button>
+            <flux:button variant="primary" type="submit" class="w-full">Iniciar sesión</flux:button>
         </div>
     </form>
 
     <div class="text-center text-sm text-muted">
-        Don't have an account?
-        <x-text-link href="{{ route('register') }}">Sign up</x-text-link>
+        ¿No tienes cuenta?
+        <x-text-link href="{{ route('register') }}">Crear cuenta</x-text-link>
     </div>
 </div>

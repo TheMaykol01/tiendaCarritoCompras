@@ -22,45 +22,45 @@ class InventoryController extends Controller
     public function index(): View
     {
         return view('pages.inventory.index', [
-            'logs' => InventoryLog::with('batch.product')->latest()->limit(10)->get(),
+            'movimientos' => InventoryLog::with('batch.product')->latest()->limit(10)->get(),
         ]);
     }
 
     /**
      * Apply a stock movement for the batch matching the scanned barcode.
      */
-    public function adjust(RegisterStockMovement $movement, StockAdjustmentRequest $request): JsonResponse
+    public function adjust(RegisterStockMovement $movimiento, StockAdjustmentRequest $peticion): JsonResponse
     {
-        $data = $request->validated();
-        $batch = Batch::where('barcode', $data['barcode'])->firstOrFail();
+        $datos = $peticion->validated();
+        $lote = Batch::where('barcode', $datos['barcode'])->firstOrFail();
 
         try {
-            $movement($batch, MovementType::from($data['type']), $data['quantity'], $request->user());
-        } catch (InsufficientStock $exception) {
-            return response()->json(['message' => $exception->getMessage()], 422);
+            $movimiento($lote, MovementType::from($datos['type']), $datos['quantity'], $peticion->user());
+        } catch (InsufficientStock $excepcion) {
+            return response()->json(['message' => $excepcion->getMessage()], 422);
         }
 
         return response()->json([
             'message' => 'Inventario actualizado correctamente.',
-            'batch' => $batch->batch_number,
-            'quantity' => $batch->quantity,
+            'batch' => $lote->batch_number,
+            'quantity' => $lote->quantity,
         ]);
     }
 
     /**
      * Apply a stock movement made straight from a product card.
      */
-    public function adjustProduct(RegisterStockMovement $movement, ProductStockRequest $request, Product $product): RedirectResponse
+    public function adjustProduct(RegisterStockMovement $movimiento, ProductStockRequest $peticion, Product $producto): RedirectResponse
     {
-        $batch = $product->stockBatch();
-        $data = $request->validated();
+        $lote = $producto->stockBatch();
+        $datos = $peticion->validated();
 
         try {
-            $movement($batch, MovementType::from($data['type']), $data['quantity'], $request->user());
-        } catch (InsufficientStock $exception) {
-            return back()->withErrors(['quantity' => $exception->getMessage()]);
+            $movimiento($lote, MovementType::from($datos['type']), $datos['quantity'], $peticion->user());
+        } catch (InsufficientStock $excepcion) {
+            return back()->withErrors(['quantity' => $excepcion->getMessage()]);
         }
 
-        return back()->with('status', "Inventario de {$product->name} actualizado.");
+        return back()->with('status', "Inventario de {$producto->name} actualizado.");
     }
 }

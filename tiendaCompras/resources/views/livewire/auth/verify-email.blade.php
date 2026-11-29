@@ -13,7 +13,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
     public function sendVerification(): void
     {
         if (Auth::user()->hasVerifiedEmail()) {
-            $this->redirectIntended(default: route('home', absolute: false), navigate: true);
+            $this->redirectIntended(default: route('home'), navigate: true);
 
             return;
         }
@@ -26,9 +26,9 @@ new #[Layout('components.layouts.auth')] class extends Component {
     /**
      * Log the current user out of the application.
      */
-    public function logout(Logout $logout): void
+    public function logout(Logout $cerrarSesion): void
     {
-        $logout();
+        $cerrarSesion();
 
         $this->redirect('/', navigate: true);
     }
@@ -36,18 +36,18 @@ new #[Layout('components.layouts.auth')] class extends Component {
 
 <div class="stack">
     <div class="text-center text-sm text-muted">
-        {{ __('Please verify your email address by clicking on the link we just emailed to you.') }}
+        Verifica tu correo haciendo clic en el enlace que te acabamos de enviar.
     </div>
 
     @if (session('status') == 'verification-link-sent')
         <div class="text-center text-success">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
+            Enviamos un nuevo enlace de verificación al correo con el que te registraste.
         </div>
     @endif
 
     <div class="fieldset">
         <flux:button wire:click="sendVerification" variant="primary" class="w-full">
-            {{ __('Resend verification email') }}
+            Reenviar correo de verificación
         </flux:button>
 
         <button
@@ -55,7 +55,7 @@ new #[Layout('components.layouts.auth')] class extends Component {
             type="submit"
             class="link link--muted"
         >
-            {{ __('Log out') }}
+            Cerrar sesión
         </button>
     </div>
 </div>

@@ -10,33 +10,33 @@ use JsonSerializable;
 final readonly class Store implements JsonSerializable
 {
     /**
-     * @param  string  $name  Nombre de la sucursal.
-     * @param  string  $address  Dirección física.
-     * @param  list<string>  $zones  Zonas donde la sucursal hace delivery.
+     * @param  string  $nombre  Nombre de la sucursal.
+     * @param  string  $direccion  Dirección física.
+     * @param  list<string>  $zonas  Zonas donde la sucursal hace delivery.
      * @param  string  $whatsapp  Número de WhatsApp con código de país.
-     * @param  string  $mapUrl  Enlace a la ubicación en el mapa.
+     * @param  string  $mapaUrl  Enlace a la ubicación en el mapa.
      */
     public function __construct(
-        public string $name,
-        public string $address,
-        public array $zones,
+        public string $nombre,
+        public string $direccion,
+        public array $zonas,
         public string $whatsapp,
-        public string $mapUrl,
+        public string $mapaUrl,
     ) {}
 
     /**
      * Get the store as a JSON serializable array.
      *
-     * @return array{name: string, address: string, zones: list<string>, whatsapp: string, mapUrl: string}
+     * @return array{nombre: string, direccion: string, zonas: list<string>, whatsapp: string, mapaUrl: string}
      */
     public function jsonSerialize(): array
     {
         return [
-            'name' => $this->name,
-            'address' => $this->address,
-            'zones' => $this->zones,
+            'nombre' => $this->nombre,
+            'direccion' => $this->direccion,
+            'zonas' => $this->zonas,
             'whatsapp' => $this->whatsapp,
-            'mapUrl' => $this->mapUrl,
+            'mapaUrl' => $this->mapaUrl,
         ];
     }
 }

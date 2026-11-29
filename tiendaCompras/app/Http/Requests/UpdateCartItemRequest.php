@@ -8,7 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 class UpdateCartItemRequest extends FormRequest
 {
     /**
-     * The cart is open to every visitor, signed in or not.
+     * The route is protected by the auth middleware.
      */
     public function authorize(): bool
     {

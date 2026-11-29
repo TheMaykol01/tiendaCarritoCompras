@@ -5,14 +5,14 @@ use App\Models\Product;
 use App\Models\User;
 
 it('lists the inventory lots for authenticated users', function (): void {
-    $user = User::factory()->administrator()->create();
-    $batch = Batch::factory()->create();
+    $usuario = User::factory()->administrator()->create();
+    $lote = Batch::factory()->create();
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->get(route('batches.index'))
         ->assertOk()
-        ->assertSee($batch->batch_number)
-        ->assertSee($batch->product->name);
+        ->assertSee($lote->batch_number)
+        ->assertSee($lote->product->name);
 });
 
 it('redirects guests to the login page', function (): void {
@@ -20,33 +20,33 @@ it('redirects guests to the login page', function (): void {
 });
 
 it('registers a batch with a generated number and barcode', function (): void {
-    $user = User::factory()->administrator()->create();
-    $product = Product::factory()->create();
+    $usuario = User::factory()->administrator()->create();
+    $producto = Product::factory()->create();
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->post(route('batches.store'), [
-            'product_id' => $product->id,
+            'product_id' => $producto->id,
             'expiry_date' => now()->addYear()->format('Y-m-d'),
             'quantity' => 25,
         ])
         ->assertRedirect(route('batches.index'));
 
-    $batch = Batch::firstOrFail();
+    $lote = Batch::firstOrFail();
 
-    expect($batch->product_id)->toBe($product->id)
-        ->and($batch->quantity)->toBe(25)
-        ->and($batch->batch_number)->toStartWith('LOTE-')
-        ->and($batch->barcode)->toStartWith('AZ');
+    expect($lote->product_id)->toBe($producto->id)
+        ->and($lote->quantity)->toBe(25)
+        ->and($lote->batch_number)->toStartWith('LOTE-')
+        ->and($lote->barcode)->toStartWith('AZ');
 });
 
 it('rejects an expiry date in the past', function (): void {
-    $user = User::factory()->administrator()->create();
-    $product = Product::factory()->create();
+    $usuario = User::factory()->administrator()->create();
+    $producto = Product::factory()->create();
 
-    $this->actingAs($user)
+    $this->actingAs($usuario)
         ->from(route('batches.create'))
         ->post(route('batches.store'), [
-            'product_id' => $product->id,
+            'product_id' => $producto->id,
             'expiry_date' => now()->subDay()->format('Y-m-d'),
             'quantity' => 1,
         ])
@@ -56,22 +56,22 @@ it('rejects an expiry date in the past', function (): void {
 });
 
 it('renders the barcode image for a batch', function (): void {
-    $user = User::factory()->administrator()->create();
-    $batch = Batch::factory()->create();
+    $usuario = User::factory()->administrator()->create();
+    $lote = Batch::factory()->create();
 
-    $this->actingAs($user)
-        ->get(route('batches.barcode', $batch))
+    $this->actingAs($usuario)
+        ->get(route('batches.barcode', $lote))
         ->assertOk()
         ->assertHeader('Content-Type', 'image/png');
 });
 
 it('deletes a batch', function (): void {
-    $user = User::factory()->administrator()->create();
-    $batch = Batch::factory()->create();
+    $usuario = User::factory()->administrator()->create();
+    $lote = Batch::factory()->create();
 
-    $this->actingAs($user)
-        ->delete(route('batches.destroy', $batch))
+    $this->actingAs($usuario)
+        ->delete(route('batches.destroy', $lote))
         ->assertRedirect(route('batches.index'));
 
-    expect(Batch::find($batch->id))->toBeNull();
+    expect(Batch::find($lote->id))->toBeNull();
 });

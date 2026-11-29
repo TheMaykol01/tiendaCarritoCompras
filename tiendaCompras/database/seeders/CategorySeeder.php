@@ -12,7 +12,7 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
-        $categories = [
+        $categorias = [
             [
                 'name' => 'Computación',
                 'slug' => 'computacion',
@@ -45,13 +45,13 @@ class CategorySeeder extends Seeder
             ],
         ];
 
-        foreach ($categories as $category) {
+        foreach ($categorias as $categoria) {
             Category::updateOrCreate(
-                ['slug' => $category['slug']],
+                ['slug' => $categoria['slug']],
                 [
-                    'name' => $category['name'],
-                    'icon' => $category['icon'],
-                    'description' => $category['description'],
+                    'name' => $categoria['name'],
+                    'icon' => $categoria['icon'],
+                    'description' => $categoria['description'],
                     'parent_id' => null,
                     'is_active' => true,
                 ],
