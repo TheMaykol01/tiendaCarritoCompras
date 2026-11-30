@@ -24,8 +24,8 @@ Burbuja de chat integrada en la tienda pública conectada al inventario real en 
 ```
 ├── compose.yaml               # Orquestación Docker (app PHP 8.4 + MySQL 8.4)
 └── tiendaCompras/             # Aplicación Laravel
-    ├── Dockerfile             # Build multi-stage (Composer, Node/Vite, PHP Apache)
-    ├── docker/                # Configuración limpia de Apache y PHP para SSE
+    ├── Dockerfile.vercel     # Build multi-stage para Docker local y Vercel (MySQL / PostgreSQL)
+    ├── docker/                # Configuración limpia de Apache, PHP y arranque para Vercel/Neon
     ├── app/
     │   ├── Actions/           # Casos de uso (streaming SSE, prompt, herramienta de catálogo, inventario)
     │   ├── Catalog/           # Sucursales físicas de la tienda

@@ -3,20 +3,22 @@
 # 1. Binario oficial de Composer
 FROM composer:2 AS composer_bin
 
-# 2. Base PHP 8.4 + Apache con librerías del sistema y extensiones de Laravel
+# 2. Base PHP 8.4 + Apache con extensiones para MySQL, PostgreSQL (Neon) y Barcode
 FROM php:8.4-apache AS base_php
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
     libfreetype6-dev \
     libicu-dev \
     libjpeg62-turbo-dev \
     libpng-dev \
+    libpq-dev \
     libzip-dev \
     unzip \
     && rm -rf /var/lib/apt/lists/*
 
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" bcmath gd intl opcache pcntl pdo_mysql zip \
+    && docker-php-ext-install -j"$(nproc)" bcmath gd intl opcache pcntl pdo_mysql pdo_pgsql zip \
     && a2enmod rewrite
 
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
@@ -49,7 +51,7 @@ COPY --from=dependencias_php /var/www/html/vendor ./vendor
 COPY resources ./resources
 RUN npm run build
 
-# 5. Imagen final autocontenida
+# 5. Imagen final compatible con Vercel Functions y Docker Compose local
 FROM base_php AS aplicacion
 
 COPY . .
@@ -63,5 +65,9 @@ RUN mkdir -p \
     storage/framework/views \
     storage/logs \
     bootstrap/cache \
+    && sed -i 's/\r$//' docker/vercel-entrypoint.sh \
+    && chmod +x docker/vercel-entrypoint.sh \
     && php artisan package:discover --ansi \
     && chown -R www-data:www-data storage bootstrap/cache
+
+ENTRYPOINT ["/var/www/html/docker/vercel-entrypoint.sh"]
