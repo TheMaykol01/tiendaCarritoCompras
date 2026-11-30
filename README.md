@@ -2,8 +2,7 @@
 
 Tienda online con carrito de compras y sistema administrativo para el personal. Proyecto de portafolio.
 
-> ⚠️ **Proyecto en desarrollo:** aún no verás el código perfeccionado, tenme paciencia.
-> Vivo en Venezuela y todos los días me quitan la electricidad.
+> ✅ **Proyecto terminado:** disculpa la tardanza, pero vivo en Venezuela y la energía eléctrica acá es grave, solo trato de seguir adelante :D
 
 ## Tecnologías
 
@@ -23,7 +22,10 @@ Burbuja de chat integrada en la tienda pública conectada al inventario real en 
 ## Estructura
 
 ```
+├── compose.yaml               # Orquestación Docker (app PHP 8.4 + MySQL 8.4)
 └── tiendaCompras/             # Aplicación Laravel
+    ├── Dockerfile             # Build multi-stage (Composer, Node/Vite, PHP Apache)
+    ├── docker/                # Configuración limpia de Apache y PHP para SSE
     ├── app/
     │   ├── Actions/           # Casos de uso (streaming SSE, prompt, herramienta de catálogo, inventario)
     │   ├── Catalog/           # Sucursales físicas de la tienda
@@ -85,3 +87,14 @@ GEMINI_EMBEDDING_MODEL=gemini-embedding-001
 
 Para desarrollo de estilos/scripts: `npm run dev` (recarga) o `npm run build` (producción).
 Para ejecutar las pruebas: `.\vendor\bin\pest.bat` (o `./vendor/bin/pest`).
+
+### Con Docker (desde la raíz del repositorio)
+
+```bash
+cp tiendaCompras/.env.example tiendaCompras/.env
+# Configura APP_KEY y tu GEMINI_API_KEY en tiendaCompras/.env
+docker compose up -d --build
+docker compose exec --user www-data app php artisan migrate --seed --force
+```
+
+La tienda quedará disponible en `http://localhost:8000`.
