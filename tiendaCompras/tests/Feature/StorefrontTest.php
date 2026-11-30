@@ -54,3 +54,12 @@ it('links landing categories to the filtered catalog', function (): void {
         ->assertSee('categoria=', false)
         ->assertSee($producto->category->name);
 });
+
+it('renders the frontend chat bubble on storefront pages', function (): void {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('id="burbuja-chat"', false)
+        ->assertSee('id="chat-boton-abrir"', false)
+        ->assertSee('id="chat-panel"', false)
+        ->assertSee('Consulta el catálogo');
+});

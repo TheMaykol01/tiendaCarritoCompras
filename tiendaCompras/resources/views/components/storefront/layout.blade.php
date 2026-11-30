@@ -41,6 +41,8 @@
 
         <x-storefront.footer />
 
+        <x-storefront.chat-bubble />
+
         @auth
             <div id="cart-overlay" class="cart-overlay"></div>
 

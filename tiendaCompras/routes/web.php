@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AssistantStreamController;
 use App\Http\Controllers\BatchController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -16,6 +17,12 @@ Route::get('/sucursales', [StorefrontController::class, 'stores'])->name('stores
 Route::get('/nosotros', [StorefrontController::class, 'about'])->name('about');
 Route::get('/contacto', [StorefrontController::class, 'contact'])->name('contact');
 Route::post('/contacto', [StorefrontController::class, 'storeContact'])->name('contact.store');
+Route::get('/asistente/stream', [AssistantStreamController::class, 'stream'])
+    ->middleware('throttle:30,1')
+    ->name('assistant.stream');
+Route::post('/asistente/reiniciar', [AssistantStreamController::class, 'reset'])
+    ->middleware('throttle:30,1')
+    ->name('assistant.reset');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/carrito', [CartController::class, 'index'])->name('cart.index');

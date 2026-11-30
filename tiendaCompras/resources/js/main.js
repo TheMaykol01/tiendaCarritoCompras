@@ -1,5 +1,7 @@
 "use strict";
 
+import { inicializarBurbujaChat } from "./chat-burbuja.js";
+
 /**
  * main.js — JavaScript principal de CodeTechMarket.
  *
@@ -1194,6 +1196,7 @@ inicializarCatalogoInteractivo();
 inicializarCarrito();
 inicializarSimuladorPago();
 inicializarCarruseles();
+inicializarBurbujaChat();
 
 /* ======================================================================
    7. ESCÁNER DE INVENTARIO (panel admin)
